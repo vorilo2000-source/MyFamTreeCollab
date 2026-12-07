@@ -1,4 +1,4 @@
-<!-- ======================= stamboom/familiekaart.html v1.0.0 =======================
+<!-- ======================= stamboom/familiekaart.html v1.0.3 =======================
      Stamboomweergave: visualiseert relaties rondom een geselecteerde persoon
 
      Wijziging v2.2.0 (sessie 26):
@@ -102,12 +102,19 @@
         <div class="fk-toolbar">
             <label for="searchPerson">Startpersoon zoeken</label>
             <input id="searchPerson" type="search" autocomplete="off" placeholder="Zoek op ID, naam of geboortedatum…">
+            <!-- ======================= GENERATIE OMHOOG ======================= -->
+            <button type="button" id="fk-parent-up" class="fk-up-button" disabled title="Geen zichtbare ouder beschikbaar" aria-label="Een generatie omhoog"></button>
             <button type="button" id="fk-reset" title="Toon volledige familiekaart">Herstellen</button>
             <button type="button" id="fk-zoom-out" aria-label="Uitzoomen">−</button>
             <span id="fk-zoom-label" aria-live="polite">100%</span>
             <button type="button" id="fk-zoom-in" aria-label="Inzoomen">+</button>
         </div>
         <div id="fk-status" role="status" aria-live="polite">Selecteer een startpersoon om de Familiekaart te openen.</div>
+        <!-- ======================= ICOONLEGENDA ======================= -->
+        <section id="fk-legend" class="fk-legend" aria-label="Legenda Familiekaart">
+            <strong>Legenda iconen</strong>
+            <div id="fk-legend-items" class="fk-legend-items"></div>
+        </section>
         <!-- ======================= GRAFISCHE STAMBOOM ======================= -->
         <div id="fk-viewport" tabindex="0" aria-label="Grafische familiekaart; horizontaal en verticaal scrollbaar">
             <div id="fk-diagram"></div>
