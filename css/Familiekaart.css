@@ -1,4 +1,4 @@
-/* ======================= css/Familiekaart.css v1.0.2 ======================= */
+/* ======================= css/Familiekaart.css v1.0.3 ======================= */
 /* De nieuwe pagina heeft eigen stijlen; bestaande View en Manager blijven onaangeroerd. */
 .familiekaart-page{max-width:none!important;padding-bottom:40px;} /* Geef de generaties horizontaal voldoende ruimte. */
 .familiekaart-page>h1{font-size:1.55rem;margin:0 0 7px;} /* Titel van de pagina. */
@@ -50,3 +50,12 @@
 .fk-dialog-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:13px;} /* Bewaren en annuleren rechts. */
 #fk-save{background:#1c74c8;color:white;border-color:#1c74c8;} /* Opslaan als primaire actie. */
 @media(max-width:600px){.fk-card{min-width:145px;padding:7px 6px;}.fk-toolbar label{width:100%;}#fk-viewport{max-height:68vh;}} /* Kleine schermen: compacte bediening. */
+
+/* ======================= LEGENDA EN GENERATIE OMHOOG ======================= */
+.fk-legend{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;margin:8px 0 12px;padding:10px 12px;background:#fff;border:1px solid #dae2eb;border-radius:8px;} /* Legenda direct boven de boom. */
+.fk-legend>strong{font-size:.84rem;white-space:nowrap;padding-top:3px;} /* Een compacte titel. */
+.fk-legend-items{display:flex;align-items:center;gap:8px 15px;flex-wrap:wrap;flex:1;} /* Alle zeven symbolen passen bij beschikbare breedte. */
+.fk-legend-item{display:inline-flex;align-items:center;gap:5px;font-size:.79rem;color:#364251;white-space:nowrap;} /* Elk icoon krijgt een korte uitleg. */
+.fk-legend-item svg{height:16px;width:16px;flex-shrink:0;} /* Zelfde lijniconen als op de kaarten. */
+.fk-toolbar .fk-up-button{display:inline-flex;align-items:center;justify-content:center;min-width:37px;min-height:37px;} /* Opwaartse generatienavigatie naast zoekveld. */
+.fk-toolbar .fk-up-button:disabled{opacity:.35;cursor:not-allowed;} /* Niet klikken wanneer geen ouder zichtbaar is. */
