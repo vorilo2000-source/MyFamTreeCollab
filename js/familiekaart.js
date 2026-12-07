@@ -131,6 +131,24 @@
         const card = document.createElement('div'); // Kaartcontainer voor naam en datum.
         card.className = 'fk-card' + (isRoot ? ' fk-root' : '') + (isPartner ? ' fk-partner' : ''); // Gebruik rolafhankelijke styling.
         card.dataset.id = safe(person.ID); // Bewaar de ID uitsluitend voor interne acties.
+        card.tabIndex = 0; // Hele kaart wordt klikbaar en met toetsenbord bereikbaar.
+        card.setAttribute('role', 'button'); // Maak duidelijk dat de kaart een selecteeractie heeft.
+        card.setAttribute('aria-label', 'Maak ' + (displayName(person) || 'deze persoon') + ' de primaire persoon');
+        const selectAsPrimary = () => { // Gebruik de aangeklikte kaart als nieuw middelpunt van de Familiekaart.
+            selectedId = safe(person.ID); // Deze persoon wordt de primaire persoon.
+            collapsed.clear(); // Begin opnieuw met open takken voor de nieuwe focus.
+            render(); // Teken de Familiekaart opnieuw rond deze persoon.
+            setStatus('Primaire persoon: ' + (displayName(person) || '(naam onbekend)')); // Duidelijke bevestiging.
+        };
+        card.addEventListener('click', event => { // Alleen de kaart zelf mag de primaire selectie wijzigen.
+            if (event.target.closest('.fk-actions')) return; // Actieknoppen behouden hun eigen functie.
+            selectAsPrimary(); // Maak de aangeklikte persoon primair.
+        });
+        card.addEventListener('keydown', event => { // Ondersteun Enter en spatie.
+            if (event.key !== 'Enter' && event.key !== ' ') return; // Andere toetsen negeren.
+            event.preventDefault(); // Voorkom scrollen met spatie.
+            selectAsPrimary(); // Toetsenbordselectie gedraagt zich gelijk aan klikken.
+        });
         card.appendChild(portrait(person)); // Toon het portret links.
         const details = document.createElement('div'); // Tekstgebied naast het portret.
         details.className = 'fk-details'; // Voorkom dat lange namen de lay-out breken.
@@ -145,8 +163,8 @@
             details.appendChild(date); // Voeg geboortedatum toe.
         }
         card.appendChild(details); // Maak de compacte persoonskaart compleet.
-        const actions = document.createElement('div'); // Acties staan afzonderlijk van naam en datum.
-        actions.className = 'fk-actions'; // Acties blijven op vaste plek.
+        const actions = document.createElement('div'); // Acties staan onderaan in de kaart.
+        actions.className = 'fk-actions'; // Acties blijven gegroepeerd op vaste plek.
         if (canEdit) actions.appendChild(button('+', 'Nieuw familielid toevoegen bij ' + displayName(person), () => openAdd(person))); // Alleen schrijfgerechtigden zien de knop.
         if (childrenOf(person).length && depth < MAX_GENERATIONS) { // Uitklappen heeft alleen zin met nakomelingen.
             actions.appendChild(button(collapsed.has(safe(person.ID)) ? '▸' : '▾', 'Nakomelingen tonen of verbergen', () => { // Per persoon een eigen takstatus.
@@ -160,10 +178,11 @@
             edit.textContent = '✎'; // Compact bewerkpictogram.
             edit.title = 'Open Manager om ' + displayName(person) + ' verder aan te vullen'; // Heldere toelichting.
             edit.setAttribute('aria-label', edit.title); // Toegankelijke link.
+            edit.addEventListener('click', event => event.stopPropagation()); // Voorkom dat de kaartselectie ook afgaat.
             actions.appendChild(edit); // Bewerkfunctie bij de kaart plaatsen.
         }
         // Geen stamboomlink-pictogram zonder een daadwerkelijk ondersteunde persoonskoppeling.
-        card.appendChild(actions); // Voeg alleen werkelijk beschikbare acties toe.
+        if (actions.children.length) card.appendChild(actions); // Voeg alleen werkelijk beschikbare acties toe.
         return card; // Geef het complete kaartelement terug.
     }
 
