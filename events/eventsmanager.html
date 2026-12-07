@@ -1,4 +1,4 @@
-<!-- ======================= events/eventsmanager.html v1.0.3 =======================
+<!-- ======================= events/eventsmanager.html v1.0.4 =======================
      Beheerpagina: event bewerken als tabel met live search
 
      Scripts: utils.js → colorHelper.js → schema.js → idGenerator.js →
@@ -172,6 +172,12 @@ i18nModule.init()
         window.ManageTable.showPlaceholder(                              // Beginmelding vertaald tonen
             i18nModule.t('eventsmanager:placeholder.select')
         );
+
+        // ======================= FAMILIEKAART PERSOON VOORSELECTEREN =======================
+        var requestedPersonId = new URLSearchParams(window.location.search).get('persoon'); // Neem de ID uit de Familiekaart-link over.
+        if (requestedPersonId && window.ManageTable.selectPerson) { // Alleen een geldige, herkenbare persoon openen.
+            window.ManageTable.selectPerson(requestedPersonId); // Gebruik de bestaande eventtabel voor die persoon.
+        } // De normale zoekfunctie blijft beschikbaar.
 
         // Paginatitel vertalen
         document.title = i18nModule.t('eventsmanager:page.title');
