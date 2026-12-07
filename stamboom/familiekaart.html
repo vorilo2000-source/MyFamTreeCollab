@@ -1,4 +1,4 @@
-<!-- ======================= stamboom/familiekaart.html v1.0.4 =======================
+<!-- ======================= stamboom/familiekaart.html v1.0.5 =======================
      Stamboomweergave: visualiseert relaties rondom een geselecteerde persoon
 
      Wijziging v2.2.0 (sessie 26):
@@ -39,7 +39,7 @@
     <link rel="stylesheet" href="../css/Tree.css">
     <link rel="stylesheet" href="../css/RelationColors.css">
     <!-- ======================= FAMILIEKAART STIJLEN ======================= -->
-    <link rel="stylesheet" href="../css/Familiekaart.css?v=1.0.4">
+    <link rel="stylesheet" href="../css/Familiekaart.css?v=1.0.5">
 
     <style>
              /* ── Tijdelijk: ruimte voor sticky TopBar + Navbar ──
@@ -102,18 +102,19 @@
         <div class="fk-toolbar">
             <label for="searchPerson">Startpersoon zoeken</label>
             <input id="searchPerson" type="search" autocomplete="off" placeholder="Zoek op ID, naam of geboortedatum…">
-            <!-- ======================= GENERATIE OMHOOG ======================= -->
-            <button type="button" id="fk-parent-up" class="fk-up-button" disabled title="Geen zichtbare ouder beschikbaar" aria-label="Een generatie omhoog">↑</button> <!-- Pijl blijft zichtbaar zonder JavaScript; de selectie wordt later geactiveerd. -->
             <button type="button" id="fk-reset" title="Toon volledige familiekaart">Herstellen</button>
             <button type="button" id="fk-zoom-out" aria-label="Uitzoomen">−</button>
             <span id="fk-zoom-label" aria-live="polite">100%</span>
             <button type="button" id="fk-zoom-in" aria-label="Inzoomen">+</button>
+            <!-- ======================= LEGENDAKNOP NAAST ZOOM ======================= -->
+            <button type="button" class="fk-legend-toggle" popovertarget="fk-legend-popup" aria-label="Open legenda met iconen">ⓘ Legenda iconen</button> <!-- De popupknop staat op dezelfde regel als de zoomknoppen. -->
         </div>
-        <div id="fk-status" role="status" aria-live="polite">Selecteer een startpersoon om de Familiekaart te openen.</div>
+        <!-- ======================= HOOFDPERSOON EN GENERATIE OMHOOG ======================= -->
+        <div class="fk-primary-row"> <!-- Zet de status van de primaire persoon en de ouderknop bijeen. -->
+            <div id="fk-status" role="status" aria-live="polite">Selecteer een startpersoon om de Familiekaart te openen.</div> <!-- Bestaande meldingen blijven werken. -->
+            <button type="button" id="fk-parent-up" class="fk-up-button" disabled title="Geen zichtbare ouder beschikbaar" aria-label="Een generatie omhoog">↑</button> <!-- Ga naar vader of anders moeder als een zichtbare ouder beschikbaar is. -->
+        </div>
         <!-- ======================= ICOONLEGENDA ALS POPUP ======================= -->
-        <div class="fk-legend-toggle-wrap"> <!-- Houd de uitlegknop boven de familiekaart. -->
-            <button type="button" class="fk-legend-toggle" popovertarget="fk-legend-popup" aria-label="Open legenda met iconen">ⓘ Legenda iconen</button> <!-- Open de popup zonder extra JavaScript. -->
-        </div>
         <section id="fk-legend-popup" class="fk-legend" popover aria-label="Legenda Familiekaart"> <!-- Browser beheert openen, sluiten en Escape. -->
             <div class="fk-legend-header"> <!-- Titel en sluitknop naast elkaar. -->
                 <strong>Legenda iconen</strong> <!-- Popup-titel. -->
@@ -182,7 +183,7 @@
 <script src="../js/idGenerator.js"></script>
 <script src="../js/shareModule.js"></script>
 <script src="../js/LiveSearch.js"></script>
-<script src="../js/familiekaart.js?v=1.0.4"></script>
+<script src="../js/familiekaart.js?v=1.0.5"></script>
 
 <script>
 // ======================= i18n initialisatie + component fetch =======================
