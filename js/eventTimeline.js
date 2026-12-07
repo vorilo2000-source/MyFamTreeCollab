@@ -1,4 +1,4 @@
-/* ======================= js/eventTimeline.js v0.1.11 ======================= */ // Alleen-lezen Event Timeline; geen dubbele opslag of zoekmodule.
+/* ======================= js/eventTimeline.js v0.1.12 ======================= */ // Alleen-lezen Event Timeline; geen dubbele opslag of zoekmodule.
 (function () { // IIFE voorkomt globale naamconflicten.
     'use strict'; // Strikte modus voor JavaScript.
 
@@ -323,6 +323,17 @@
     } else { // Module ontbreekt.
         selected.textContent = 'LiveSearch is niet beschikbaar. Controleer js/LiveSearch.js.'; // Geef zichtbare fout.
     } // Sluit initialisatie af.
+    /* ======================= VOORSELECTIE VANUIT FAMILIEKAART ======================= */
+    var requestedPersonId = new URLSearchParams(window.location.search).get('persoon'); // Neem alleen expliciet aangeleverde persoons-ID over.
+    if (requestedPersonId) { // Zonder parameter blijft de normale LiveSearch-selectie werken.
+        var requestedPerson = people.find(function (person) { return asText(person.ID) === asText(requestedPersonId); }); // Zoek uitsluitend een zichtbare persoon.
+        if (requestedPerson) { // Een onbekende of verborgen persoon wordt niet automatisch geselecteerd.
+            selectedId = asText(requestedPerson.ID); // Stel dezelfde persoon als in Familiekaart in.
+            search.value = personName(requestedPerson); // Toon de geselecteerde naam in de standaardzoekbalk.
+            renderSelectedPerson(requestedPerson); // Toon de geselecteerde persoon en het portret.
+            render(); // Laat uitsluitend de gepubliceerde bijbehorende gebeurtenissen zien.
+        } // Sluit gecontroleerde voorselectie af.
+    } // Sluit URL-parametercontrole af.
     document.addEventListener('click', function (event) { // Gedrag gelijk aan Manage voor zoekpopup.
         var popup = document.getElementById('searchPopup'); // Lees de bestaande popup.
         if (popup && event.target !== search && !popup.contains(event.target)) popup.remove(); // Sluit buiten popup.

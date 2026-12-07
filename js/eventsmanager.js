@@ -1,4 +1,4 @@
-/* ======================= js/eventsmanager.js v0.9.8 =======================
+/* ======================= js/eventsmanager.js v0.9.9 =======================
    Beheerpagina: toont stamboom als tabel, live search, add/save/refresh
    Wijziging v0.9.4:
    - Hardcoded Cloudinary cloud name en preset verwijderd
@@ -949,7 +949,15 @@
     // ná loadNamespace('eventsmanager') — consistent met window.RelatieEngine, window.StamboomSchema
     window.ManageTable = {
         buildHeader:     buildHeader,                                    // Headers bouwen na namespace load
-        showPlaceholder: showPlaceholder                                 // Beginmelding na namespace load
+        showPlaceholder: showPlaceholder,                                // Beginmelding na namespace load
+        selectPerson: function (id) { // Laat Familiekaart dezelfde selectie gebruiken als LiveSearch.
+            var record = dataset.find(function (person) { return safe(person.ID) === safe(id) && person.published !== false; }); // Alleen gepubliceerde personen automatisch selecteren.
+            if (!record) return false; // Ongeldige of verborgen ID niet openen via URL.
+            selectedHoofdId = safe(record.ID); // Stel persoons-ID als actieve selectie in.
+            searchInput.value = [safe(record.Roepnaam), safe(record.Prefix), safe(record.Achternaam)].filter(Boolean).join(' '); // Vul de bestaande zoekbalk in.
+            renderTable(dataset); // Gebruik de bestaande Manager-tabelrendering.
+            return true; // Geef geldige selectie door.
+        } // Sluit selectPerson af.
     };
 
 })();                                                                    // Sluit en vo

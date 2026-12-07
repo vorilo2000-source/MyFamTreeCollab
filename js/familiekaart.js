@@ -1,4 +1,4 @@
-/* ======================= js/familiekaart.js v1.0.0 =======================
+/* ======================= js/familiekaart.js v1.0.2 =======================
  * Familiekaart: vier generaties vanaf gekozen startpersoon, compacte kaarten en minimale persoonsinvoer.
  * Hergebruikt: StamboomStorage, genereerCode, StamboomSchema, liveSearch en ShareModule.
  * Behoudt: VaderID, MoederID, PartnerID en publicatiestatus, zonder nieuw opslagschema.
@@ -111,6 +111,57 @@
         return element; // Voeg de knop later aan de persoonskaart toe.
     }
 
+    /* ======================= ZES PERSOONSKAART-ACTIES ======================= */
+    const iconPaths = { // Hergebruik compacte Lucide-vormen zonder extra bibliotheek.
+        plus: ['M12 5v14', 'M5 12h14'], // Plusteken voor toevoegen.
+        chevronDown: ['m6 9 6 6 6-6'], // Pijltje voor uitklappen.
+        chevronRight: ['m9 18 6-6-6-6'], // Pijltje voor inklappen.
+        pencil: ['M12 20h9', 'M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z'], // Pen voor Manager.
+        calendar: ['M8 2v4', 'M16 2v4', 'M3 10h18', 'M5 4h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z', 'M8 14h.01', 'M12 14h.01', 'M16 14h.01', 'M8 18h.01', 'M12 18h.01'], // Kalender voor Event View.
+        calendarPen: ['M8 2v4', 'M16 2v4', 'M3 10h18', 'M5 4h14a2 2 0 0 1 2 2v7', 'M5 4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h7', 'm16 20 5-5-3-3-5 5-.5 3.5Z'], // Kalender met pen voor Event Management.
+        link: ['M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71', 'M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71'] // Koppeling tussen stambomen.
+    }; // Sluit pictogramdefinities af.
+
+    function addIcon(element, iconName) { // Geef elk pictogram dezelfde maat en lijnstijl.
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); // Maak toegankelijk SVG-element.
+        svg.setAttribute('viewBox', '0 0 24 24'); // Standaard Lucide-coördinaten.
+        svg.setAttribute('width', '17'); // Houd zes knoppen op één rij.
+        svg.setAttribute('height', '17'); // Houd een vaste pictogramhoogte.
+        svg.setAttribute('fill', 'none'); // Gebruik alleen contourlijnen.
+        svg.setAttribute('stroke', 'currentColor'); // Volg bestaande knopkleur.
+        svg.setAttribute('stroke-width', '2'); // Maak de lijnen duidelijk zichtbaar.
+        svg.setAttribute('stroke-linecap', 'round'); // Gebruik afgeronde uiteinden.
+        svg.setAttribute('stroke-linejoin', 'round'); // Gebruik afgeronde verbindingen.
+        svg.setAttribute('aria-hidden', 'true'); // De knop bevat zelf de toegankelijke naam.
+        iconPaths[iconName].forEach(shape => { // Verwerk alle lijnpaden van dit pictogram.
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path'); // Maak één contour.
+            path.setAttribute('d', shape); // Gebruik de vaste, niet-gebruikersgestuurde SVG-vorm.
+            svg.appendChild(path); // Voeg de contour toe.
+        }); // Sluit de padlus af.
+        element.appendChild(svg); // Voeg icoon aan de knop toe.
+    } // Sluit addIcon af.
+
+    function cardAction(iconName, title, action, enabled = true) { // Maak een onafhankelijke actieknop.
+        const element = document.createElement('button'); // Een echte knop binnen de kaart.
+        element.type = 'button'; // Vermijd onbedoeld submitgedrag.
+        element.className = 'fk-action'; // Gebruik één vaste knopstijl.
+        element.title = title; // Beschrijving bij aanwijzen.
+        element.setAttribute('aria-label', title); // Beschrijving voor schermlezers.
+        element.disabled = !enabled; // Toon onbeschikbare functies uitgeschakeld.
+        addIcon(element, iconName); // Teken het afgesproken symbool.
+        element.addEventListener('click', event => { // Koppel actie aan precies deze knop.
+            event.stopPropagation(); // Selecteer niet tegelijk de primaire persoon.
+            if (enabled && action) action(); // Voer uitsluitend de toegestane actie uit.
+        }); // Sluit clickhandler af.
+        return element; // Voeg de knop later in de afgesproken volgorde toe.
+    } // Sluit cardAction af.
+
+    function openPersonPage(path, person) { // Open een bestaande pagina met deze persoon geselecteerd.
+        const url = new URL(path, window.location.origin); // Bouw een interne website-URL.
+        url.searchParams.set('persoon', safe(person.ID)); // Geef alleen de canonieke persoons-ID door.
+        window.location.assign(url.pathname + url.search); // Navigeer zonder nieuwe sessie of opslag.
+    } // Sluit de navigatiefunctie af.
+
     function portrait(person) { // Gebruik de bestaande Cloudinary-URL uit het persoonsrecord.
         const url = safe(person.PortretURL); // Lees alleen de bestaande, expliciete foto-URL.
         const fallback = document.createElement('span'); // Buste wanneer er geen portret is.
@@ -144,7 +195,8 @@
             if (event.target.closest('.fk-actions')) return; // Actieknoppen behouden hun eigen functie.
             selectAsPrimary(); // Maak de aangeklikte persoon primair.
         });
-        card.addEventListener('keydown', event => { // Ondersteun Enter en spatie.
+        card.addEventListener('keydown', event => { // Ondersteun Enter en spatie op de kaart zelf.
+            if (event.target !== card) return; // Toetsen op actieknoppen mogen de primaire persoon niet wijzigen.
             if (event.key !== 'Enter' && event.key !== ' ') return; // Andere toetsen negeren.
             event.preventDefault(); // Voorkom scrollen met spatie.
             selectAsPrimary(); // Toetsenbordselectie gedraagt zich gelijk aan klikken.
@@ -163,26 +215,19 @@
             details.appendChild(date); // Voeg geboortedatum toe.
         }
         card.appendChild(details); // Maak de compacte persoonskaart compleet.
-        const actions = document.createElement('div'); // Acties staan onderaan in de kaart.
-        actions.className = 'fk-actions'; // Acties blijven gegroepeerd op vaste plek.
-        if (canEdit) actions.appendChild(button('+', 'Nieuw familielid toevoegen bij ' + displayName(person), () => openAdd(person))); // Alleen schrijfgerechtigden zien de knop.
-        if (childrenOf(person).length && depth < MAX_GENERATIONS) { // Uitklappen heeft alleen zin met nakomelingen.
-            actions.appendChild(button(collapsed.has(safe(person.ID)) ? '▸' : '▾', 'Nakomelingen tonen of verbergen', () => { // Per persoon een eigen takstatus.
-                if (collapsed.has(safe(person.ID))) collapsed.delete(safe(person.ID)); else collapsed.add(safe(person.ID)); // Toggle tak.
-                render(); // Teken de gewijzigde familietak opnieuw.
-            }));
-        }
-        if (canEdit) { // Bewerken blijft een functie van de bestaande Manager.
-            const edit = document.createElement('a'); // Links naar bestaande tabelmanager.
-            edit.href = '/MyFamTreeCollab/stamboom/manage.html'; // Geen niet-ondersteunde bewerkroute verzinnen.
-            edit.textContent = '✎'; // Compact bewerkpictogram.
-            edit.title = 'Open Manager om ' + displayName(person) + ' verder aan te vullen'; // Heldere toelichting.
-            edit.setAttribute('aria-label', edit.title); // Toegankelijke link.
-            edit.addEventListener('click', event => event.stopPropagation()); // Voorkom dat de kaartselectie ook afgaat.
-            actions.appendChild(edit); // Bewerkfunctie bij de kaart plaatsen.
-        }
-        // Geen stamboomlink-pictogram zonder een daadwerkelijk ondersteunde persoonskoppeling.
-        if (actions.children.length) card.appendChild(actions); // Voeg alleen werkelijk beschikbare acties toe.
+        const actions = document.createElement('div'); // Plaats precies zes symbolen onderaan in de kaart.
+        actions.className = 'fk-actions'; // Gebruik de bestaande actiebalk.
+        actions.appendChild(cardAction('plus', 'Familielid toevoegen', () => openAdd(person), canEdit)); // 1: toevoegen, alleen bij bewerkrecht.
+        const hasChildren = childrenOf(person).length > 0 && depth < MAX_GENERATIONS; // Controleer of de tak kan uitklappen.
+        actions.appendChild(cardAction(collapsed.has(safe(person.ID)) ? 'chevronRight' : 'chevronDown', 'Nakomelingen tonen of verbergen', () => { // 2: tak openen/sluiten.
+            if (collapsed.has(safe(person.ID))) collapsed.delete(safe(person.ID)); else collapsed.add(safe(person.ID)); // Schakel takstatus om.
+            render(); // Teken de bijgewerkte tak.
+        }, hasChildren)); // Laat de knop bij ontbreken van kinderen uitgeschakeld staan.
+        actions.appendChild(cardAction('pencil', 'Persoon bewerken in Manager', () => openPersonPage('/MyFamTreeCollab/stamboom/manage.html', person), canEdit)); // 3: Manager.
+        actions.appendChild(cardAction('calendar', 'Event View voor deze persoon', () => openPersonPage('/MyFamTreeCollab/events/eventTimeline.html', person))); // 4: Event View.
+        actions.appendChild(cardAction('calendarPen', 'Event Management voor deze persoon', () => openPersonPage('/MyFamTreeCollab/events/eventsmanager.html', person), canEdit)); // 5: Event Management.
+        actions.appendChild(cardAction('link', 'Geen geregistreerde persoonskoppeling naar een andere stamboom', null, false)); // 6: link als laatste, totdat een echte persoonskoppeling bestaat.
+        card.appendChild(actions); // Toon alle zes iconen in de afgesproken volgorde.
         return card; // Geef het complete kaartelement terug.
     }
 
