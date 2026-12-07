@@ -1,4 +1,4 @@
-/* ======================= css/Familiekaart.css v1.0.3 ======================= */
+/* ======================= css/Familiekaart.css v1.0.4 ======================= */
 /* De nieuwe pagina heeft eigen stijlen; bestaande View en Manager blijven onaangeroerd. */
 .familiekaart-page{max-width:none!important;padding-bottom:40px;} /* Geef de generaties horizontaal voldoende ruimte. */
 .familiekaart-page>h1{font-size:1.55rem;margin:0 0 7px;} /* Titel van de pagina. */
@@ -51,11 +51,17 @@
 #fk-save{background:#1c74c8;color:white;border-color:#1c74c8;} /* Opslaan als primaire actie. */
 @media(max-width:600px){.fk-card{min-width:145px;padding:7px 6px;}.fk-toolbar label{width:100%;}#fk-viewport{max-height:68vh;}} /* Kleine schermen: compacte bediening. */
 
-/* ======================= LEGENDA EN GENERATIE OMHOOG ======================= */
-.fk-legend{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;margin:8px 0 12px;padding:10px 12px;background:#fff;border:1px solid #dae2eb;border-radius:8px;} /* Legenda direct boven de boom. */
-.fk-legend>strong{font-size:.84rem;white-space:nowrap;padding-top:3px;} /* Een compacte titel. */
-.fk-legend-items{display:flex;align-items:center;gap:8px 15px;flex-wrap:wrap;flex:1;} /* Alle zeven symbolen passen bij beschikbare breedte. */
-.fk-legend-item{display:inline-flex;align-items:center;gap:5px;font-size:.79rem;color:#364251;white-space:nowrap;} /* Elk icoon krijgt een korte uitleg. */
-.fk-legend-item svg{height:16px;width:16px;flex-shrink:0;} /* Zelfde lijniconen als op de kaarten. */
+/* ======================= LEGENDA ALS POPUP ======================= */
+.fk-legend-toggle-wrap{display:flex;justify-content:flex-end;margin:6px 0 10px;} /* Plaats alleen de legenda-knop boven de boom. */
+.fk-legend-toggle{cursor:pointer;border:1px solid #b5c3d0;background:#fff;border-radius:6px;padding:7px 11px;font-size:.85rem;color:#364251;} /* Herkenbare popup-knop. */
+.fk-legend-toggle:hover{background:#e8f3ff;} /* Geef hoverfeedback. */
+.fk-legend[popover]{position:fixed;inset:auto;margin:auto;max-width:min(440px,calc(100vw - 32px));width:430px;max-height:calc(100vh - 40px);overflow:auto;padding:16px 18px;background:#fff;color:#364251;border:1px solid #bac8d7;border-radius:10px;box-shadow:0 12px 40px #0003;} /* Legenda verschijnt als losse popup, niet als lege balk. */
+.fk-legend[popover]::backdrop{background:rgba(14,32,55,.15);} /* Dempen zonder de Familiekaart geheel te verbergen. */
+.fk-legend-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;} /* Titel en sluitknop bovenaan. */
+.fk-legend-header strong{font-size:.98rem;} /* Leesbare popuptitel. */
+.fk-legend-header button{cursor:pointer;border:1px solid #d5dce5;border-radius:5px;background:#f8fafc;padding:2px 9px;font-size:20px;} /* Eigen sluitknop. */
+.fk-legend-items{display:grid;grid-template-columns:1fr;gap:12px;} /* Iedere functie op een eigen regel. */
+.fk-legend-item{display:flex;align-items:center;gap:11px;font-size:.88rem;color:#364251;} /* Eén regel met pictogram en uitleg. */
+.fk-legend-item svg,.fk-legend-item>span:first-child{width:19px;height:19px;min-width:19px;display:inline-flex;align-items:center;justify-content:center;} /* Gelijke ruimte voor SVG en fallback-icoon. */
 .fk-toolbar .fk-up-button{display:inline-flex;align-items:center;justify-content:center;min-width:37px;min-height:37px;} /* Opwaartse generatienavigatie naast zoekveld. */
 .fk-toolbar .fk-up-button:disabled{opacity:.35;cursor:not-allowed;} /* Niet klikken wanneer geen ouder zichtbaar is. */
