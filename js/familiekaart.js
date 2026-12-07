@@ -1,4 +1,4 @@
-/* ======================= js/familiekaart.js v1.0.4 =======================
+/* ======================= js/familiekaart.js v1.0.5 =======================
  * Familiekaart: vier generaties vanaf gekozen startpersoon, compacte kaarten en minimale persoonsinvoer.
  * Hergebruikt: StamboomStorage, genereerCode, StamboomSchema, liveSearch en ShareModule.
  * Behoudt: VaderID, MoederID, PartnerID en publicatiestatus, zonder nieuw opslagschema.
