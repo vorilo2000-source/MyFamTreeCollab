@@ -1,0 +1,48 @@
+/* ======================= css/Familiekaart.css v1.0.0 ======================= */
+/* De nieuwe pagina heeft eigen stijlen; bestaande View en Manager blijven onaangeroerd. */
+.familiekaart-page{max-width:none!important;padding-bottom:40px;} /* Geef de generaties horizontaal voldoende ruimte. */
+.familiekaart-page>h1{font-size:1.55rem;margin:0 0 7px;} /* Titel van de pagina. */
+.familiekaart-page>p{margin:0 0 14px;line-height:1.5;} /* Korte uitleg over de functies. */
+.fk-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:15px 0;} /* Zoekfunctie en zoomknoppen. */
+.fk-toolbar input{min-width:235px;max-width:470px;flex:1;padding:9px;border:1px solid #aaa;border-radius:6px;} /* Ruime standaardzoekfunctie. */
+.fk-toolbar button,.fk-actions button,.fk-dialog-actions button{cursor:pointer;border:1px solid #b5c3d0;background:#f8fafc;border-radius:5px;padding:7px 10px;} /* Consistente bediening. */
+.fk-toolbar button:hover,.fk-actions button:hover,.fk-dialog-actions button:hover{background:#e8f3ff;} /* Actieve knoppen beter herkenbaar. */
+#fk-status{min-height:20px;margin:6px 0 10px;color:#445;font-size:.92rem;} /* Meldingen over selectie en opslaan. */
+#fk-viewport{width:100%;min-height:350px;max-height:73vh;overflow:auto;background:#f7f9fc;border:1px solid #dae2eb;border-radius:9px;cursor:grab;} /* Stamboom scrollbaar in twee richtingen. */
+#fk-viewport:active{cursor:grabbing;} /* De gebruiker kan de lege achtergrond verslepen. */
+#fk-diagram{display:table;min-width:100%;min-height:320px;padding:28px 30px 60px;box-sizing:border-box;} /* Zorg voor ruimte om takken en knoppen. */
+.fk-tree,.fk-tree ul{margin:0;padding:0;list-style:none;display:flex;justify-content:center;} /* Horizontale generatiegroepen. */
+.fk-tree li{position:relative;text-align:center;padding:25px 9px 0;list-style:none;} /* Eén tak kan onderliggende kinderen bevatten. */
+.fk-tree>li{padding-top:0;} /* Startpersoon bovenaan. */
+.fk-tree ul{position:relative;padding-top:27px;} /* Verticale verbinding tot de volgende generatie. */
+.fk-tree ul:before{content:'';position:absolute;top:0;left:50%;height:27px;border-left:2px solid #92a4b8;} /* Middenlijn onder de ouder. */
+.fk-tree li:before,.fk-tree li:after{content:'';position:absolute;top:0;height:25px;width:50%;border-top:2px solid #92a4b8;} /* Horizontale verbindingslijn tussen kinderen. */
+.fk-tree li:before{right:50%;border-right:2px solid #92a4b8;} /* Linker helft met dalende verbindingslijn. */
+.fk-tree li:after{left:50%;border-left:2px solid #92a4b8;} /* Rechter helft met dalende verbindingslijn. */
+.fk-tree li:only-child:before,.fk-tree li:only-child:after{display:none;} /* Eén kind heeft geen horizontale lijn nodig. */
+.fk-tree li:only-child{padding-top:25px;} /* Houd ruimte voor enkele verbindingslijn. */
+.fk-tree li:only-child:before{display:block;width:0;right:auto;left:50%;border:none;border-left:2px solid #92a4b8;} /* Enkele lijn exact onder ouder. */
+.fk-tree li:first-child:not(:only-child):before,.fk-tree li:last-child:not(:only-child):after{border:0;} /* Verwijder lijnen buiten de familietak. */
+.fk-tree li:first-child:after{border-radius:8px 0 0 0;} /* Zachte hoeken op verbindingslijnen. */
+.fk-tree li:last-child:before{border-radius:0 8px 0 0;} /* Zachte hoeken aan de andere zijde. */
+.fk-tree>li:before,.fk-tree>li:after{display:none;} /* Geen connector boven de startpersoon. */
+.fk-unit{display:inline-flex;align-items:stretch;justify-content:center;gap:7px;vertical-align:top;} /* Persoon en partner(s) naast elkaar. */
+.fk-card{position:relative;display:flex;align-items:center;gap:8px;min-width:165px;max-width:240px;padding:10px 9px;background:#fff;border:1px solid #aebccd;border-radius:8px;box-shadow:0 1px 3px #0001;text-align:left;box-sizing:border-box;} /* Compacte kaart. */
+.fk-card.fk-root{background:#fff7d9;border-color:#cfaa50;} /* Startpersoon licht markeren. */
+.fk-card.fk-partner{background:#f3f7ff;} /* Partners subtiel onderscheiden. */
+.fk-portrait{height:36px;width:36px;flex:0 0 36px;object-fit:cover;border-radius:5px;display:grid;place-items:center;background:#e8edf5;} /* Portret of standaardbuste. */
+.fk-details{min-width:0;flex:1;} /* Namen mogen binnen de kaart afbreken. */
+.fk-name{font-size:.87rem;font-weight:650;line-height:1.3;overflow-wrap:break-word;} /* Alleen de naam, geen ID. */
+.fk-date{color:#596474;font-size:.76rem;margin-top:3px;} /* Geboortedatum op regel twee. */
+.fk-actions{display:flex;flex-direction:column;gap:3px;align-self:stretch;justify-content:center;} /* Kleine actieknoppen rechts. */
+.fk-actions button{font-size:15px;padding:2px 4px;line-height:1.1;min-width:24px;} /* Plus en uitklappen. */
+.fk-actions a{font-size:13px;text-decoration:none;text-align:center;color:#155ea6;} /* Naar Manager voor overige gegevens. */
+.fk-badge{font-size:12px;color:#174e83;} /* Koppelingindicator alleen bij werkelijk aanwezige data. */
+.fk-note{font-size:.82rem;color:#656d76;margin-top:12px!important;} /* Uitleg over opslag en publicatie. */
+#fk-dialog{border:1px solid #bdc9d5;border-radius:12px;padding:24px;min-width:min(400px,90vw);box-shadow:0 12px 40px #0003;} /* Invoervenster voor nieuwe persoon. */
+#fk-dialog::backdrop{background:#1b2c46a8;} /* Houd de achtergrond herkenbaar. */
+#fk-form{display:grid;gap:9px;} /* Eenvoudige, korte invoer. */
+#fk-form input,#fk-form select{padding:9px;border:1px solid #b9c3cf;border-radius:5px;} /* Normale invoervelden. */
+.fk-dialog-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:13px;} /* Bewaren en annuleren rechts. */
+#fk-save{background:#1c74c8;color:white;border-color:#1c74c8;} /* Opslaan als primaire actie. */
+@media(max-width:600px){.fk-card{min-width:145px;padding:7px 6px;}.fk-toolbar label{width:100%;}#fk-viewport{max-height:68vh;}} /* Kleine schermen: compacte bediening. */
