@@ -1,4 +1,4 @@
-/* ======================= css/Familiekaart.css v1.0.4 ======================= */
+/* ======================= css/Familiekaart.css v1.0.5 ======================= */
 /* De nieuwe pagina heeft eigen stijlen; bestaande View en Manager blijven onaangeroerd. */
 .familiekaart-page{max-width:none!important;padding-bottom:40px;} /* Geef de generaties horizontaal voldoende ruimte. */
 .familiekaart-page>h1{font-size:1.55rem;margin:0 0 7px;} /* Titel van de pagina. */
@@ -52,7 +52,7 @@
 @media(max-width:600px){.fk-card{min-width:145px;padding:7px 6px;}.fk-toolbar label{width:100%;}#fk-viewport{max-height:68vh;}} /* Kleine schermen: compacte bediening. */
 
 /* ======================= LEGENDA ALS POPUP ======================= */
-.fk-legend-toggle-wrap{display:flex;justify-content:flex-end;margin:6px 0 10px;} /* Plaats alleen de legenda-knop boven de boom. */
+.fk-toolbar .fk-legend-toggle{margin-left:auto;} /* Houd de legenda rechts van de zoomknoppen en rechts uitgelijnd. */
 .fk-legend-toggle{cursor:pointer;border:1px solid #b5c3d0;background:#fff;border-radius:6px;padding:7px 11px;font-size:.85rem;color:#364251;} /* Herkenbare popup-knop. */
 .fk-legend-toggle:hover{background:#e8f3ff;} /* Geef hoverfeedback. */
 .fk-legend[popover]{position:fixed;inset:auto;margin:auto;max-width:min(440px,calc(100vw - 32px));width:430px;max-height:calc(100vh - 40px);overflow:auto;padding:16px 18px;background:#fff;color:#364251;border:1px solid #bac8d7;border-radius:10px;box-shadow:0 12px 40px #0003;} /* Legenda verschijnt als losse popup, niet als lege balk. */
@@ -63,5 +63,9 @@
 .fk-legend-items{display:grid;grid-template-columns:1fr;gap:12px;} /* Iedere functie op een eigen regel. */
 .fk-legend-item{display:flex;align-items:center;gap:11px;font-size:.88rem;color:#364251;} /* Eén regel met pictogram en uitleg. */
 .fk-legend-item svg,.fk-legend-item>span:first-child{width:19px;height:19px;min-width:19px;display:inline-flex;align-items:center;justify-content:center;} /* Gelijke ruimte voor SVG en fallback-icoon. */
-.fk-toolbar .fk-up-button{display:inline-flex;align-items:center;justify-content:center;min-width:37px;min-height:37px;} /* Opwaartse generatienavigatie naast zoekveld. */
-.fk-toolbar .fk-up-button:disabled{opacity:.35;cursor:not-allowed;} /* Niet klikken wanneer geen ouder zichtbaar is. */
+.fk-primary-row{display:flex;align-items:center;gap:12px;margin:6px 0 12px;} /* Plaats de pijl direct achter de tekst over de primaire persoon. */
+.fk-primary-row #fk-status{margin:0;min-height:20px;} /* Behoud de statusfunctie zonder extra verticale ruimte. */
+.fk-primary-row .fk-up-button{display:inline-flex;align-items:center;justify-content:center;min-width:37px;min-height:37px;padding:6px 10px;cursor:pointer;border:1px solid #b5c3d0;background:#f8fafc;border-radius:5px;color:#1969ba;} /* Oudernavigatie naast de primaire persoon. */
+.fk-primary-row .fk-up-button:hover:not(:disabled){background:#e8f3ff;} /* Toon feedback op de actieve ouderknop. */
+.fk-primary-row .fk-up-button:disabled{opacity:.35;cursor:not-allowed;} /* Niet klikken wanneer geen ouder zichtbaar is. */
+@media(max-width:600px){.fk-toolbar .fk-legend-toggle{margin-left:0;}.fk-primary-row{flex-wrap:wrap;}} /* Kleine schermen: zorg dat beide knoppen bereikbaar blijven. */
