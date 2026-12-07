@@ -1,4 +1,4 @@
-/* ======================= js/familiekaart.js v1.0.2 =======================
+/* ======================= js/familiekaart.js v1.0.3 =======================
  * Familiekaart: vier generaties vanaf gekozen startpersoon, compacte kaarten en minimale persoonsinvoer.
  * Hergebruikt: StamboomStorage, genereerCode, StamboomSchema, liveSearch en ShareModule.
  * Behoudt: VaderID, MoederID, PartnerID en publicatiestatus, zonder nieuw opslagschema.
@@ -113,6 +113,7 @@
 
     /* ======================= ZES PERSOONSKAART-ACTIES ======================= */
     const iconPaths = { // Hergebruik compacte Lucide-vormen zonder extra bibliotheek.
+        up: ['M12 19V5', 'm5 12 7-7 7 7'], // Eén generatie omhoog naar beschikbare vader, anders moeder.
         plus: ['M12 5v14', 'M5 12h14'], // Plusteken voor toevoegen.
         chevronDown: ['m6 9 6 6 6-6'], // Pijltje voor uitklappen.
         chevronRight: ['m9 18 6-6-6-6'], // Pijltje voor inklappen.
@@ -140,6 +141,59 @@
         }); // Sluit de padlus af.
         element.appendChild(svg); // Voeg icoon aan de knop toe.
     } // Sluit addIcon af.
+
+    /* ======================= LEGENDA EN GENERATIE OMHOOG ======================= */
+    function findPreferredParent() { // Zoek voor de primaire persoon eerst een zichtbare vader, anders een zichtbare moeder.
+        const person = byId.get(selectedId); // Alleen de gekozen primaire persoon heeft een hogere generatie.
+        if (!person) return null; // Zonder primaire persoon is de knop niet beschikbaar.
+        const father = parseIds(person.VaderID).map(id => byId.get(safe(id))).find(Boolean); // Eerste beschikbare vader volgens opgeslagen volgorde.
+        if (father) return father; // Vader heeft voorrang zoals afgesproken.
+        return parseIds(person.MoederID).map(id => byId.get(safe(id))).find(Boolean) || null; // Anders de eerste beschikbare moeder.
+    } // Einde voorkeursouder.
+
+    function updateParentButton() { // Schakel de omhoogknop alleen in als een zichtbare ouder beschikbaar is.
+        const control = $('fk-parent-up'); // Vaste knop naast de bestaande zoekfunctie.
+        if (!control) return; // Voorkom problemen bij gedeeltelijk bijgewerkte HTML.
+        const parent = findPreferredParent(); // Bepaal de toegestane navigatiebestemming.
+        control.disabled = !parent; // Zonder ouder geen ongeldige selectie.
+        control.title = parent ? 'Eén generatie omhoog naar ' + displayName(parent) : 'Geen zichtbare vader of moeder beschikbaar'; // Context bij hover.
+        control.setAttribute('aria-label', control.title); // Zelfde uitleg voor schermlezers.
+    } // Einde knopstatus.
+
+    function selectParent() { // Maak de gekozen ouder de nieuwe primaire persoon.
+        const parent = findPreferredParent(); // Herbereken bij klik om verouderde verwijzingen te vermijden.
+        if (!parent) return; // Geen actie wanneer beide ouders ontbreken of verborgen zijn.
+        selectedId = safe(parent.ID); // Stel ouder in als primaire persoon.
+        collapsed.clear(); // Toon de takken van de nieuwe hoofdselectie.
+        render(); // Teken de boom opnieuw.
+        setStatus('Eén generatie omhoog: ' + displayName(parent)); // Bevestig welke ouder is geselecteerd.
+    } // Einde generatienavigatie.
+
+    function buildLegend() { // Teken de iconenlegenda met exact dezelfde iconen als de persoonskaarten.
+        const legend = $('fk-legend-items'); // Bestaand legenda-element boven de grafische boom.
+        if (!legend) return; // Sla over als het HTML-bestand nog niet is bijgewerkt.
+        const entries = [ // Zeven iconen met hun werkelijke functie en volgorde.
+            ['plus', 'Familielid toevoegen'], // Persoon aanmaken via bestaande Storage.
+            ['chevronDown', 'Nakomelingen open/dicht'], // Uitklappen en inklappen.
+            ['pencil', 'Persoon bewerken in Manager'], // In de tabelmanager aanvullen.
+            ['calendar', 'Event View'], // Gebeurtenissen bekijken.
+            ['calendarPen', 'Event Management'], // Gebeurtenissen beheren.
+            ['link', 'Andere stamboom (alleen bij koppeling)'], // Zonder koppeling blijft symbool uitgeschakeld.
+            ['up', 'Eén generatie omhoog: vader, anders moeder'] // Navigatieknop boven de kaart.
+        ]; // Sluit legenda-definities af.
+        legend.replaceChildren(); // Vermijd dubbele legendaregels na herinitialisatie.
+        entries.forEach(([iconName, label]) => { // Maak per symbool één compacte legendaregel.
+            const item = document.createElement('span'); // Semantisch label in de legenda.
+            item.className = 'fk-legend-item'; // Aparte stijlen zonder invloed op kaarten.
+            addIcon(item, iconName); // Teken hetzelfde SVG als de actieknop.
+            const text = document.createElement('span'); // Beschrijving naast het icoon.
+            text.textContent = label; // Tekst veilig toevoegen.
+            item.appendChild(text); // Icoon en beschrijving combineren.
+            legend.appendChild(item); // Toon icoon boven de Familiekaart.
+        }); // Einde legenda-items.
+        const parentButton = $('fk-parent-up'); // Bereid de omhoogknop voor.
+        if (parentButton) addIcon(parentButton, 'up'); // Gebruik hetzelfde symbool, eenmalig tijdens initialisatie.
+    } // Einde legenda-opbouw.
 
     function cardAction(iconName, title, action, enabled = true) { // Maak een onafhankelijke actieknop.
         const element = document.createElement('button'); // Een echte knop binnen de kaart.
@@ -264,6 +318,7 @@
     function render() { // Teken de actuele startpersoon en drie generaties nakomelingen.
         diagram.replaceChildren(); // Verwijder alleen elementen van deze grafische pagina.
         rendered = 0; // Begin opnieuw met de veiligheidslimiet.
+        updateParentButton(); // Werk de knop voor een generatie omhoog bij na iedere selectie.
         const root = byId.get(selectedId); // Zoek de hoofdpersoon in de zichtbare dataset.
         if (!root) { // Er is nog geen startpersoon geselecteerd.
             setStatus(visiblePeople.length ? 'Selecteer een startpersoon via de zoekfunctie.' : 'Geen zichtbare personen in deze stamboom.'); // Duidelijke lege staat.
@@ -405,6 +460,8 @@
         }
         await determineRole(); // Verifieer de toegangsrechten van deze stamboom.
         reloadData(); // Laad personen volgens de vastgestelde visuele publicatiefilter.
+        buildLegend(); // Toon de zeven symbolen met hun betekenis boven de Familiekaart.
+        $('fk-parent-up').addEventListener('click', selectParent); // Stijg één generatie via vader, anders moeder.
         bindSearch(); // Gebruik de bestaande zoekfunctie voor de startpersoon.
         bindPanning(); // Activeer scrollen en slepen.
         $('fk-relation').addEventListener('change', refreshParentRole); // Pas ouderkeuze aan op relatie.
