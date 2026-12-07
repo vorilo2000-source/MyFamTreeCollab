@@ -1,6 +1,7 @@
-/* ======================= js/view.js v1.8.4 =======================
+/* ======================= js/view.js v1.8.5 =======================
  * Stamboom Viewer: bestaande relatie-, zoek- en kleurlogica behouden.
  * Nieuw v1.8.3: Broers & Zussen heeft een eigen brede kolom met twee kaarten per rij.
+ * v1.8.5: persoons-ID uitsluitend intern behouden; op kaarten alleen naam en datum tonen.
  * v1.8.2: ID en naam op regel 1, geboortedatum op regel 2; portret over volle blokhoogte.
  * v1.8.1: portret vóór persoons-ID; zichtbare spaties tussen alle onderdelen.
  * PortretURL wordt uitsluitend uit het bestaande persoonsrecord gelezen.
@@ -44,7 +45,7 @@
             '.tree-node .view-person-row{display:inline-flex;align-items:stretch;justify-content:center;gap:7px;max-width:100%;vertical-align:middle;}' +
             /* Tekstregels staan onder elkaar zonder extra brede blokmarges. */
             '.tree-node .view-person-text{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-width:0;text-align:left;}' +
-            /* De eerste regel bevat ID en volledige naam, met expliciete ruimte. */
+            /* De eerste regel bevat uitsluitend de naam, zonder zichtbaar persoons-ID. */
             '.tree-node .view-person-primary{display:flex;align-items:baseline;justify-content:flex-start;flex-wrap:wrap;gap:0 6px;min-width:0;}' +
             /* Lange namen kunnen afbreken binnen een smalle familiekaart. */
             '.tree-node .view-person-primary>span,.tree-node .view-person-birth{white-space:normal;overflow-wrap:anywhere;}' +
@@ -63,8 +64,7 @@
             '#BZBox .tree-node{display:flex;align-items:center;justify-content:center;flex:1 1 100%;min-width:0;width:auto!important;margin:0!important;box-sizing:border-box;padding:6px 5px;}' +
             '#BZBox .view-person-row{width:100%;justify-content:flex-start;gap:5px;}' +
             '#BZBox .view-person-primary{gap:0 4px;}' +
-            /* ID's blijven heel; namen breken op woordgrenzen in plaats van letter voor letter. */
-            '#BZBox .view-person-primary>.id{white-space:nowrap;overflow-wrap:normal;word-break:normal;}' +
+            /* Namen breken op woordgrenzen in plaats van letter voor letter. */
             '#BZBox .view-person-primary>.name{overflow-wrap:break-word;word-break:normal;}' +
             '#BZBox .view-portrait,#BZBox .view-portrait-fallback{width:30px;flex-basis:30px;min-height:34px;}' +
             '#BZBox .view-portrait-fallback{font-size:23px;}' +
@@ -121,7 +121,7 @@
         text.className = 'view-person-text';
         var primary = document.createElement('span');
         primary.className = 'view-person-primary';
-        addTextPart(primary, 'id', p.ID);
+        /* Persoons-ID wordt niet getoond; div.dataset.id bewaart hem voor interacties. */
         addTextPart(primary, 'name', [safe(p.Roepnaam), safe(p.Prefix), safe(p.Achternaam)].filter(Boolean).join(' '));
         text.appendChild(primary);
         /* Geboortedatum staat op een nieuwe regel; leeg betekent geen extra tekst. */
