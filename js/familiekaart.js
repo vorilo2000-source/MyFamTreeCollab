@@ -1,4 +1,4 @@
-/* ======================= js/familiekaart.js v1.0.3 =======================
+/* ======================= js/familiekaart.js v1.0.4 =======================
  * Familiekaart: vier generaties vanaf gekozen startpersoon, compacte kaarten en minimale persoonsinvoer.
  * Hergebruikt: StamboomStorage, genereerCode, StamboomSchema, liveSearch en ShareModule.
  * Behoudt: VaderID, MoederID, PartnerID en publicatiestatus, zonder nieuw opslagschema.
@@ -192,7 +192,7 @@
             legend.appendChild(item); // Toon icoon boven de Familiekaart.
         }); // Einde legenda-items.
         const parentButton = $('fk-parent-up'); // Bereid de omhoogknop voor.
-        if (parentButton) addIcon(parentButton, 'up'); // Gebruik hetzelfde symbool, eenmalig tijdens initialisatie.
+        if (parentButton) { parentButton.textContent = ''; addIcon(parentButton, 'up'); } // Vervang zichtbare fallback-pijl pas na succesvolle SVG-opbouw.
     } // Einde legenda-opbouw.
 
     function cardAction(iconName, title, action, enabled = true) { // Maak een onafhankelijke actieknop.
