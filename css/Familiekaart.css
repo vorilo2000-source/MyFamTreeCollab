@@ -1,4 +1,4 @@
-/* ======================= css/Familiekaart.css v1.0.0 ======================= */
+/* ======================= css/Familiekaart.css v1.0.2 ======================= */
 /* De nieuwe pagina heeft eigen stijlen; bestaande View en Manager blijven onaangeroerd. */
 .familiekaart-page{max-width:none!important;padding-bottom:40px;} /* Geef de generaties horizontaal voldoende ruimte. */
 .familiekaart-page>h1{font-size:1.55rem;margin:0 0 7px;} /* Titel van de pagina. */
@@ -35,10 +35,12 @@
 .fk-card:focus-visible{outline:2px solid #2b7cd3;outline-offset:2px;} /* Toetsenbordfocus duidelijk tonen. */
 .fk-name{font-size:.87rem;font-weight:650;line-height:1.3;overflow-wrap:break-word;} /* Alleen de naam, geen ID. */
 .fk-date{color:#596474;font-size:.76rem;margin-top:3px;} /* Geboortedatum op regel twee. */
-.fk-actions{display:flex;flex-basis:100%;justify-content:flex-end;align-items:center;gap:6px;margin-top:3px;padding-top:6px;border-top:1px solid #dde4eb;} /* Kleine actieknoppen onderaan in het kader. */
-.fk-actions button{font-size:15px;padding:2px 6px;line-height:1.1;min-width:24px;} /* Plus en uitklappen. */
+.fk-actions{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));flex-basis:100%;align-items:center;gap:4px;margin-top:3px;padding-top:6px;border-top:1px solid #dde4eb;} /* Zes even brede knoppen onderaan iedere kaart. */
+.fk-actions button{display:inline-flex;align-items:center;justify-content:center;min-width:0;width:100%;height:28px;padding:3px;line-height:1;} /* Alle zes iconen passen op één rij. */
+.fk-actions button:disabled{opacity:.35;cursor:not-allowed;} /* Onbeschikbare acties blijven zichtbaar zonder valse navigatie. */
+.fk-actions button:last-child:not(:disabled){color:#155ea6;} /* Actieve stamboomkoppeling krijgt een blauwe kleur. */
 .fk-actions a{font-size:13px;text-decoration:none;text-align:center;color:#155ea6;display:inline-flex;align-items:center;justify-content:center;min-width:24px;padding:2px 4px;border:1px solid #b5c3d0;border-radius:5px;background:#f8fafc;} /* Naar Manager voor overige gegevens. */
-.fk-actions a:hover{background:#e8f3ff;}
+
 .fk-badge{font-size:12px;color:#174e83;} /* Koppelingindicator alleen bij werkelijk aanwezige data. */
 .fk-note{font-size:.82rem;color:#656d76;margin-top:12px!important;} /* Uitleg over opslag en publicatie. */
 #fk-dialog{border:1px solid #bdc9d5;border-radius:12px;padding:24px;min-width:min(400px,90vw);box-shadow:0 12px 40px #0003;} /* Invoervenster voor nieuwe persoon. */
