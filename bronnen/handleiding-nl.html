@@ -1,5 +1,5 @@
-<!-- MyFamTreeCollab User Guide v2.9.0: updated 18-10-2026; existing sections preserved. -->
-<!-- ======================= bronnen/handleiding-nl.html v2.9.0 =======================
+<!-- MyFamTreeCollab User Guide v2.10.0: updated 07-12-2026; existing sections preserved. -->
+<!-- ======================= bronnen/handleiding-nl.html v2.10.0 =======================
      Nederlandstalige gebruikershandleiding voor MyFamTreeCollab
      Hernoemd van handleiding.html naar handleiding-nl.html (sessie 27)
      Zie handleiding-en.html en handleiding-es.html voor andere taalversies
@@ -101,7 +101,7 @@
     <div class="handleiding-wrapper">
 
         <div class="welkom-blok">
-            <h1>Handleiding <span class="versie-badge">v2.9.0</span></h1>
+            <h1>Handleiding <span class="versie-badge">v2.10.0</span></h1>
             <p>Welkom bij de handleiding van MyFamTreeCollab. Hier vind je stap voor stap uitleg over alle functies van de applicatie, van je eerste persoon aanmaken tot je stamboom exporteren en samenwerken met anderen.</p>
         </div>
 
@@ -238,6 +238,12 @@
             </ul>
             <p>Uploaden gebruikt de bestaande Cloudinary-koppeling van de owner. De foto-URL wordt als aanvullend persoonsgegeven (<code>PortretURL</code>) bij het bestaande ID opgeslagen. Foto's worden niet vooraf geladen: pas na een klik op een groene buste wordt de afbeelding opgehaald.</p>
             <div class="info-noot"><strong>Teststatus:</strong> de portretuitbreiding is voorbereid, maar de werking in de lokale en gepubliceerde website is nog niet bevestigd.</div>
+            
+            <!-- ======================= PUBLICATIESTATUS PER PERSOON v2.10.0 ======================= -->
+            <h3>Publiceren en verbergen van personen</h3>
+            <p>In de kolom <strong>Acties</strong> staat naast verwijderen ook een oogknop. Alleen de <strong>Owner</strong> kan daarmee een persoon publiceren of depubliceren. Nieuwe personen zijn standaard niet gepubliceerd; bestaande personen zonder publicatiestatus blijven zichtbaar.</p>
+            <p>Een niet-gepubliceerde persoon wordt visueel verborgen in Stamboom Viewer, Timeline en in Storage voor Viewers en Editors. De Owner blijft de volledige persoon in Storage zien. Familierelaties en bestaande VaderID-, MoederID- en PartnerID-verwijzingen blijven ongewijzigd.</p>
+            <div class="waarschuwing"><strong>Let op:</strong> dit is een visuele filter, geen beveiliging van de onderliggende cloudgegevens. Gebruikers met rechtstreekse toegang tot de gedeelde stamboom kunnen de opgeslagen gegevens mogelijk nog uitlezen.</div>
             <a href="#" class="terug-top">↑ Terug naar boven</a>
         </div>
        
@@ -289,6 +295,9 @@
                 <li>De tijdlijn laadt automatisch met alle familieleden gegroepeerd per generatie.</li>
                 <li>Beweeg je muis over een balk voor meer details.</li>
             </ul>
+            
+            <!-- ======================= FILTER PERSOONSPUBLICATIE v2.10.0 ======================= -->
+            <p>Personen die niet gepubliceerd zijn, worden niet weergegeven op de Stamboom Timeline. De genealogische koppelingen blijven opgeslagen.</p>
             <a href="#" class="terug-top">↑ Terug naar boven</a>
         </div>
 
@@ -409,6 +418,11 @@
             </ul>
             <div class="tip"><strong>Cloudkoppeling:</strong> Personen en events gebruiken dezelfde cloudstamboom. Er wordt geen aparte eventstamboom aangemaakt. Een Viewer kan gedeelde events laden; een Editor kan de events van een gedeelde stamboom ook opslaan.</div>
                         <h3>Events verwijderen en publiceren</h3><p>In <strong>Event Manager</strong> staan de acties links van een Event. Met de prullenbak verwijder je een afzonderlijk Event na bevestiging. Vaste geboorte- en overlijdenevents (<code>-001</code> en <code>-002</code>) zijn uitgezonderd van deze verwijderactie.</p><p>De <strong>oogknop</strong> geeft de publicatiestatus aan. Alleen de gecontroleerde <strong>Owner van de actieve cloudstamboom</strong> kan publiceren of de publicatie intrekken. Zonder actieve cloudstamboom is deze actie niet beschikbaar. Nieuwe Events zijn standaard niet gepubliceerd (<code>published: false</code>).</p><div class="waarschuwing"><strong>Privacybeperking:</strong> de publicatieknop is in de interface beschikbaar, maar de serverbeveiliging voor niet-gepubliceerde Events is nog niet afgerond. Gebruikers met toegang tot de gedeelde Supabase-stamboom kunnen mogelijk ook niet-gepubliceerde Eventgegevens uitlezen. Beschouw de status 'niet gepubliceerd' voorlopig niet als vertrouwelijke opslag.</div><h3>Events lokaal resetten</h3><p>Ga naar <strong>Events opslag → Mijn data → Reset events</strong> om uitsluitend de lokale Events te wissen. De persoonsgegevens, portretten en cloudgegevens blijven behouden. Via <strong>Laden</strong> haal je de opgeslagen Events opnieuw op. Let op: bij het openen van Event Manager kunnen vaste geboorte- en overlijdenevents opnieuw uit de persoonsdata worden opgebouwd.</p><h3>Cloud Events en gedeelde toegang</h3><p>In <strong>Events opslag → Cloud events</strong> staan de stambomen met het aantal personen en Events. De aanduiding <strong>Gedeeld met …</strong> of <strong>Niet gedeeld</strong> toont de bestaande gedeelde toegang. Het deelpaneel gebruikt dezelfde uitnodigingen en rechten als Stamboom Storage; opnieuw uitnodigen is niet nodig. Een nieuwe deeluitnodiging geldt voor de hele stamboom, niet uitsluitend voor Events.</p><p>Met <strong>Events opslaan in actieve stamboom</strong> schrijf je alleen de Eventgegevens weg. In de gezamenlijke cloudsynchronisatie worden persoonsgegevens inclusief <code>PortretURL</code> en Events bij dezelfde stamboom bewaard. Reset je lokale Events, laad ze dan opnieuw voordat je iets in de cloud overschrijft.</p>
+            
+            <!-- ======================= EVENT TIMELINE v2.10.0 ======================= -->
+            <h3>Event Timeline: publicatie, deelnemers en foto’s</h3>
+            <p>De Event Timeline toont en telt uitsluitend <strong>gepubliceerde gebeurtenissen</strong>. Niet-gepubliceerde Events blijven bewaard, maar verschijnen niet in de telling of tijdlijn. Bij <strong>Deelnemers</strong> wordt alleen de inhoud van de opgeslagen deelnemerskolom getoond: er worden geen namen of personen automatisch aan toegevoegd.</p>
+            <p>Klik op een foto bij een gebeurtenis om die in een afzonderlijk fotovenster te openen. Je kunt meerdere fotovensters tegelijkertijd openen, ze afzonderlijk verslepen en met de sluitknop sluiten.</p>
             <a href="#" class="terug-top">↑ Terug naar boven</a>
         </div>
 
@@ -449,11 +463,11 @@
             <p>Events worden als één JSON-bestand geëxporteerd. Dit formaat bewaart ook de deelnemers, bronnen en andere eventvelden.</p>
 
             <h3>Bestandsnamen</h3>
-            <p>De achternaam van de eerste persoon in de lokale stamboom wordt gebruikt als familienaam in de downloadnaam:</p>
+            <p>De downloadbestandsnaam wordt gebaseerd op de <strong>opgeslagen naam van de actieve stamboom</strong>, niet op de achternaam van de eerste persoon. Bijvoorbeeld: <code>Van_Doorn_stamboom_YYYYMMDD.json</code>. Dit geldt voor stamboom-CSV, stamboom-JSON en Event-JSON. Bij een ontbrekende stamboomnaam geldt de fallbacknaam die de exportfunctie voorstelt.</p>
             <ul>
-                <li><code>&lt;familienaam&gt;_stamboom_YYYYMMDD.csv</code></li>
-                <li><code>&lt;familienaam&gt;_stamboom_YYYYMMDD.json</code></li>
-                <li><code>&lt;familienaam&gt;_event_YYYYMMDD.json</code></li>
+                <li><code>&lt;stamboomnaam&gt;_stamboom_YYYYMMDD.csv</code></li>
+                <li><code>&lt;stamboomnaam&gt;_stamboom_YYYYMMDD.json</code></li>
+                <li><code>&lt;stamboomnaam&gt;_event_YYYYMMDD.json</code></li>
             </ul>
             <div class="tip"><strong>Tip:</strong> Bewaar regelmatig zowel een stamboom-JSON als een Event JSON. Zo kun je personen en events afzonderlijk terugzetten.</div>
             <a href="#" class="terug-top">↑ Terug naar boven</a>
@@ -538,6 +552,10 @@
                 <li>Klik op <strong>"⬇️ Laden"</strong> om de stamboom te laden.</li>
             </ul>
                         <h3>Delen vanuit Stamboom Storage of Events opslag</h3><p>Beide pagina's tonen en gebruiken <strong>dezelfde gedeelde toegang</strong> van de cloudstamboom. In Events opslag zie je in de cloudlijst of de boom gedeeld is; open <strong>Delen</strong> om de bestaande Viewer- en Editor-toegang te bekijken of in te trekken. Een gebruiker die al is uitgenodigd via Stamboom Storage hoeft niet opnieuw te worden uitgenodigd.</p><p><strong>Publicatierechten:</strong> alleen de Owner kan de publicatiestatus van Events wijzigen. Het opslaan van gedeelde Events door een Editor verleent geen publicatierecht. De afscherming van niet-gepubliceerde Events op serverniveau moet nog worden afgerond.</p>
+            
+            <!-- ======================= DELEN ZONDER E-MAIL v2.10.0 ======================= -->
+            <p>Na het toekennen van toegang moet de Owner de Viewer of Editor <strong>zelf informeren</strong>. MyFamTreeCollab stuurt hiervoor geen automatische e-mail.</p>
+            <div class="info-noot"><strong>Privacy:</strong> Niet publiceren verbergt een persoon of gebeurtenis in de betreffende websiteweergaven, maar maakt die gegevens niet automatisch onbereikbaar via Supabase of andere rechtstreekse gegevensroutes.</div>
             <a href="#" class="terug-top">↑ Terug naar boven</a>
         </div>
 

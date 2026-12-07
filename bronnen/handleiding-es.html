@@ -1,5 +1,5 @@
-<!-- MyFamTreeCollab User Guide v2.9.0: updated 18-10-2026; existing sections preserved. -->
-<!-- ======================= bronnen/handleiding-es.html v2.9.0 =======================
+<!-- MyFamTreeCollab User Guide v2.10.0: updated 07-12-2026; existing sections preserved. -->
+<!-- ======================= bronnen/handleiding-es.html v2.10.0 =======================
      Guía de usuario en español para MyFamTreeCollab
      Véase handleiding-nl.html (neerlandés) y handleiding-en.html (inglés) para otros idiomas
 
@@ -95,7 +95,7 @@
     <div class="handleiding-wrapper">
 
         <div class="welkom-blok">
-            <h1>Guía de usuario <span class="versie-badge">v2.9.0</span></h1>
+            <h1>Guía de usuario <span class="versie-badge">v2.10.0</span></h1>
             <p>Bienvenido a la guía de usuario de MyFamTreeCollab. Aquí encontrarás instrucciones paso a paso para todas las funciones de la aplicación, desde crear tu primera persona hasta exportar tu árbol genealógico y colaborar con otros.</p>
         </div>
 
@@ -232,6 +232,12 @@
             </ul>
             <p>Las subidas reutilizan la conexión existente de Cloudinary del propietario. La URL se guarda como propiedad adicional de la persona (<code>PortretURL</code>), asociada a su ID existente. No se precargan las fotos: la imagen se solicita solo al hacer clic en un busto verde.</p>
             <div class="info-noot"><strong>Estado de pruebas:</strong> la ampliación de retratos está preparada, pero aún no se ha confirmado su funcionamiento en el sitio local o publicado.</div>
+            
+            <!-- ======================= PUBLICATIESTATUS PER PERSOON v2.10.0 ======================= -->
+            <h3>Publicar y ocultar personas</h3>
+            <p>En la columna <strong>Acciones</strong> hay un botón con un ojo junto a la opción de eliminar. Solo el <strong>Owner</strong> puede publicar o despublicar una persona. Las personas nuevas no están publicadas de forma predeterminada; las personas existentes sin estado de publicación siguen visibles.</p>
+            <p>Una persona no publicada queda oculta visualmente en el visor del árbol, la línea de tiempo y el almacenamiento para Viewers y Editors. El Owner sigue viendo todos sus datos en Almacenamiento. Las relaciones familiares y las referencias PadreID, MadreID y ParejaID existentes no se modifican.</p>
+            <div class="waarschuwing"><strong>Importante:</strong> se trata de un filtro visual, no de una protección de los datos subyacentes en la nube. Quienes tengan acceso directo a un árbol compartido podrían seguir consultando los datos almacenados.</div>
             <a href="#" class="terug-top">↑ Volver arriba</a>
         </div>
 
@@ -282,6 +288,9 @@
                 <li>La línea de tiempo se carga automáticamente con todos los familiares agrupados por generación.</li>
                 <li>Pasa el cursor sobre una barra para ver más detalles.</li>
             </ul>
+            
+            <!-- ======================= FILTER PERSOONSPUBLICATIE v2.10.0 ======================= -->
+            <p>Las personas no publicadas no aparecen en la línea de tiempo del árbol genealógico. Los vínculos genealógicos permanecen almacenados.</p>
             <a href="#" class="terug-top">↑ Volver arriba</a>
         </div>
 
@@ -402,6 +411,11 @@
             </ul>
             <div class="tip"><strong>Vinculación en la nube:</strong> Las personas y los eventos usan el mismo árbol genealógico en la nube. No se crea un árbol separado para eventos. Un Viewer puede cargar eventos compartidos; un Editor también puede guardar los eventos de un árbol compartido.</div>
                         <h3>Eliminar y publicar eventos</h3><p>En <strong>Event Manager</strong>, los botones de acción aparecen a la izquierda de cada evento. La papelera elimina un evento individual previa confirmación. Los eventos fijos de nacimiento y fallecimiento (<code>-001</code> y <code>-002</code>) están excluidos de esta acción.</p><p>El <strong>botón del ojo</strong> indica el estado de publicación. Solo el <strong>Owner verificado del árbol en la nube activo</strong> puede publicar o retirar la publicación. Sin un árbol activo, la acción no está disponible. Los eventos nuevos no están publicados de forma predeterminada (<code>published: false</code>).</p><div class="waarschuwing"><strong>Limitación de privacidad:</strong> el control de publicación está disponible en la interfaz, pero la protección de los eventos no publicados en el servidor todavía no está terminada. Los usuarios con acceso al árbol compartido en Supabase podrían leer los eventos no publicados. No consideres el estado «no publicado» como almacenamiento confidencial.</div><h3>Restablecer los eventos locales</h3><p>Ve a <strong>Almacenamiento de eventos → Mis datos → Restablecer eventos</strong> para borrar solo los eventos locales. Los datos personales, los retratos y los datos en la nube se conservan. Usa <strong>Cargar</strong> para recuperar los eventos guardados. Nota: al abrir Event Manager pueden reconstruirse los eventos fijos de nacimiento y fallecimiento a partir de los datos personales.</p><h3>Eventos en la nube y acceso compartido</h3><p><strong>Almacenamiento de eventos → Eventos en la nube</strong> muestra los árboles con sus cantidades de personas y eventos. La indicación <strong>Compartido con …</strong> o <strong>No compartido</strong> refleja los permisos existentes. Ambas páginas de almacenamiento usan las mismas invitaciones y roles; no es necesario invitar dos veces. La invitación da acceso al árbol completo, no solo a los eventos.</p><p><strong>Guardar eventos en el árbol activo</strong> actualiza solo los eventos. La sincronización conjunta conserva los datos personales, incluido <code>PortretURL</code>, y los eventos en el mismo árbol. Tras restablecer los eventos locales, vuelve a cargarlos antes de sobrescribir datos en la nube.</p>
+            
+            <!-- ======================= EVENT TIMELINE v2.10.0 ======================= -->
+            <h3>Línea de tiempo de eventos: publicación, participantes y fotos</h3>
+            <p>La línea de tiempo de eventos muestra y cuenta únicamente los <strong>eventos publicados</strong>. Los eventos no publicados permanecen guardados, pero no aparecen en el recuento ni en la línea de tiempo. En <strong>Participantes</strong> solo se muestra el contenido del campo de participantes guardado; no se añaden personas ni nombres automáticamente.</p>
+            <p>Selecciona una foto de un evento para abrirla en una ventana emergente independiente. Puedes mantener abiertas varias ventanas, moverlas por separado y cerrar cada una con su botón.</p>
             <a href="#" class="terug-top">↑ Volver arriba</a>
         </div>
 
@@ -442,11 +456,11 @@
             <p>Los eventos se exportan como un único archivo JSON. Este formato también conserva participantes, fuentes y los demás campos del evento.</p>
 
             <h3>Nombres de archivo</h3>
-            <p>El apellido de la primera persona del árbol local se usa como nombre de familia en los archivos descargados:</p>
+            <p>El nombre del archivo descargado se basa en el <strong>nombre guardado del árbol genealógico activo</strong>, no en el apellido de la primera persona. Por ejemplo: <code>Van_Doorn_stamboom_YYYYMMDD.json</code>. Se aplica a las exportaciones CSV y JSON del árbol y al JSON de eventos. Si el árbol no tiene nombre guardado, se usa el nombre alternativo que propone la función de exportación.</p>
             <ul>
-                <li><code>&lt;apellido&gt;_stamboom_YYYYMMDD.csv</code></li>
-                <li><code>&lt;apellido&gt;_stamboom_YYYYMMDD.json</code></li>
-                <li><code>&lt;apellido&gt;_event_YYYYMMDD.json</code></li>
+                <li><code>&lt;nombre_arbol&gt;_stamboom_YYYYMMDD.csv</code></li>
+                <li><code>&lt;nombre_arbol&gt;_stamboom_YYYYMMDD.json</code></li>
+                <li><code>&lt;nombre_arbol&gt;_event_YYYYMMDD.json</code></li>
             </ul>
             <div class="tip"><strong>Consejo:</strong> Guarda regularmente tanto una copia JSON del árbol como una copia Event JSON. Así puedes restaurar personas y eventos por separado.</div>
             <a href="#" class="terug-top">↑ Volver arriba</a>
@@ -531,6 +545,10 @@
                 <li>Haz clic en <strong>"⬇️ Cargar"</strong> para cargar el árbol.</li>
             </ul>
                         <h3>Compartir desde cualquiera de las páginas de almacenamiento</h3><p>Almacenamiento del árbol y Almacenamiento de eventos muestran y usan <strong>los mismos permisos compartidos</strong> del árbol en la nube. Almacenamiento de eventos indica si el árbol está compartido; abre <strong>Compartir</strong> para ver o revocar los accesos de Viewer y Editor. No es necesario volver a invitar a usuarios ya invitados desde Almacenamiento del árbol.</p><p><strong>Permisos de publicación:</strong> solo el Owner puede cambiar el estado de publicación de un evento. La posibilidad de que un Editor guarde eventos compartidos no le otorga permiso para publicarlos. La protección de eventos no publicados en el servidor sigue pendiente.</p>
+            
+            <!-- ======================= DELEN ZONDER E-MAIL v2.10.0 ======================= -->
+            <p>Después de conceder acceso, el Owner debe <strong>informar personalmente al Viewer o Editor</strong>. MyFamTreeCollab no envía correos automáticos al compartir.</p>
+            <div class="info-noot"><strong>Privacidad:</strong> Despublicar oculta visualmente una persona o un evento en las vistas correspondientes, pero no impide automáticamente el acceso a través de Supabase u otras vías directas a los datos.</div>
             <a href="#" class="terug-top">↑ Volver arriba</a>
         </div>
 
