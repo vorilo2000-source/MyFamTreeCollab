@@ -1,4 +1,4 @@
-/* ======================= js/LiveSearch.js v1.1.4 =======================
+/* ======================= js/LiveSearch.js v1.1.5 =======================
    Universele Live Search module voor MyFamTreeCollab
    - Filtert dataset realtime op ID, Roepnaam, Achternaam en Geboortedatum
    - Toont resultaten als dropdown-popup of in een tabel
@@ -89,12 +89,12 @@
             const popup = document.createElement('div');                   // Maak een nieuw div-element voor de zoekresultaten-popup
             popup.id = 'searchPopup';                                      // Geef de popup een ID zodat hij later gevonden en verwijderd kan worden
 
-            popup.style.position   = 'fixed';                           // Positioneer de popup absoluut zodat hij boven de pagina-inhoud zweeft
+            popup.style.position   = 'absolute';                        // Positioneer de popup in documentcoördinaten onder de invoerbalk
             popup.style.background = '#fff';                               // Witte achtergrond zodat de popup leesbaar is over andere content
             popup.style.border     = '1px solid #999';                     // Subtiele rand om de popup af te bakenen
             popup.style.zIndex     = '2147483000';                                 // Hoge z-index zodat de popup altijd bovenop andere elementen staat
-            popup.style.top        = rect.bottom + 5 + 'px'; // Positioneer direct onder het zoekveld + 5px ruimte
-            popup.style.left       = Math.max(rect.left, 8) + 'px'; // Uitgelijnd met het zoekveld, minimaal 20px van de linkerkant
+            popup.style.top        = (rect.bottom + window.scrollY + 5) + 'px'; // Zet resultaten onder het invoerveld inclusief verticale scrollpositie
+            popup.style.left       = (Math.max(rect.left, 8) + window.scrollX) + 'px'; // Lijn uit met het invoerveld inclusief horizontale scrollpositie
             popup.style.width      = Math.min(rect.width * 1.2, window.innerWidth - Math.max(rect.left, 8) - 8) + 'px';           // Iets breder dan het zoekveld voor betere leesbaarheid
             popup.style.maxHeight  = '600px';                              // Maximale hoogte zodat de popup niet buiten het scherm valt
             popup.style.overflowY  = 'auto';                               // Scrollbalk als er meer resultaten zijn dan in de popup passen
