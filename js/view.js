@@ -1,4 +1,4 @@
-/* ======================= js/view.js v1.8.5 =======================
+/* ======================= js/view.js v1.8.6 =======================
  * Stamboom Viewer: bestaande relatie-, zoek- en kleurlogica behouden.
  * Nieuw v1.8.3: Broers & Zussen heeft een eigen brede kolom met twee kaarten per rij.
  * v1.8.5: persoons-ID uitsluitend intern behouden; op kaarten alleen naam en datum tonen.
@@ -187,12 +187,11 @@
     }
 
     /* ======================= ZOEKEN EN INITIALISEREN ======================= */
-    searchInput.addEventListener('input', function () {
-        liveSearch({searchInput:searchInput, dataset:dataset, displayType:'popup', renderCallback:function (selected) {
-            selectedHoofdId = safe(selected.ID);
-            renderTree();
-        }});
-    });
+    window.initLiveSearch(searchInput, function () { return dataset; }, function (personId) { // Gebruik de centrale ID-selectie met de huidige dataset.
+        selectedHoofdId = safe(personId); // Bewaar alleen het canonieke persoons-ID.
+        renderTree(); // Bouw de bestaande stamboomweergave opnieuw op.
+    }); // Registreer het zoekveld precies één keer.
+
     function renderTree() { buildTree(selectedHoofdId); }
     function refreshView() {
         dataset = (window.StamboomStorage.get() || []).filter(function(p){ return p.published !== false; });

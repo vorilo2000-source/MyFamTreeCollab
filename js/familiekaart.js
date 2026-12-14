@@ -1,4 +1,4 @@
-/* ======================= js/familiekaart.js v1.0.5 =======================
+/* ======================= js/familiekaart.js v1.0.6 =======================
  * Familiekaart: vier generaties vanaf gekozen startpersoon, compacte kaarten en minimale persoonsinvoer.
  * Hergebruikt: StamboomStorage, genereerCode, StamboomSchema, liveSearch en ShareModule.
  * Behoudt: VaderID, MoederID, PartnerID en publicatiestatus, zonder nieuw opslagschema.
@@ -423,15 +423,13 @@
     }
 
     /* ======================= ZOEKEN, ZOOMEN EN INITIALISEREN ======================= */
-    function bindSearch() { // Gebruik exact de bestaande popup-zoekmodule.
-        search.addEventListener('input', () => { // Iedere zoekterm toont de standaard zoekresultaten.
-            window.liveSearch({searchInput:search, dataset:visiblePeople, displayType:'popup', renderCallback: person => { // Geef zichtbare dataset door.
-                selectedId = safe(person.ID); // Stel gekozen persoon in als generatie 1.
-                collapsed.clear(); // Begin bij nieuwe selectie met alle takken open.
-                render(); // Bouw vier generaties opnieuw.
-            }});
-        });
-    }
+    function bindSearch() { // Gebruik dezelfde centrale ID-selectie als Event Manager.
+        window.initLiveSearch(search, function () { return visiblePeople; }, function (personId) { // Lees de bestaande zichtbare dataset en ontvang een ID.
+            selectedId = safe(personId); // Stel de gekozen persoon in als eerste generatie.
+            collapsed.clear(); // Toon alle takken bij een nieuwe primaire persoon.
+            render(); // Teken de bestaande vier generaties opnieuw.
+        }); // Sluit de eenmalige LiveSearch-registratie af.
+    } // Einde zoekkoppeling.
 
     function setZoom(value) { // Pas zoom aan zonder verlies van gekozen startpersoon.
         zoom = Math.max(.5, Math.min(1.7, value)); // Grenzen van 50 tot 170 procent.
@@ -454,7 +452,7 @@
     }
 
     async function initialize() { // Start alle functies na het laden van de scripts.
-        if (!window.StamboomStorage || !window.StamboomSchema || !window.genereerCode || !window.liveSearch) { // Controleer afhankelijkheden.
+        if (!window.StamboomStorage || !window.StamboomSchema || !window.genereerCode || !window.initLiveSearch) { // Controleer afhankelijkheden.
             setStatus('Familiekaart kan niet starten: een bestaande module ontbreekt.'); // Laat fout zichtbaar voor gebruiker.
             return; // Voorkom gedeeltelijke initialisatie.
         }

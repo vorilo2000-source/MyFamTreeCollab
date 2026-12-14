@@ -1,10 +1,11 @@
-/* ======================= js/LiveSearch.js v1.1.2 =======================
+/* ======================= js/LiveSearch.js v1.1.4 =======================
    Universele Live Search module voor MyFamTreeCollab
    - Filtert dataset realtime op ID, Roepnaam, Achternaam en Geboortedatum
    - Toont resultaten als dropdown-popup of in een tabel
    - Klikken op resultaat selecteert persoon en roept callback aan
    Exporteert: window.liveSearch(), window.initLiveSearch()
    Vereist: utils.js (voor safe()) — moet eerder geladen zijn in HTML
+   Wijziging v1.1.4: uniforme ID-selectie, enkele listener per zoekveld en popup boven de pagina.
    Wijziging v1.1.2: selecteer pas bij click; voorkom doorklikken op achterliggende knoppen.
    Wijziging v1.1.1: stabiele selectie bij aanraking, muis en toetsenbord.
    Wijziging v1.1.0: volledig in één IIFE gewikkeld — lost 'safe already declared' fout op
@@ -24,18 +25,28 @@
      * @param {Array}            dataset         - De volledige lijst van personen
      * @param {Function}         onSelectCallback - Wordt aangeroepen met het ID van de geselecteerde persoon
      */
-    function initLiveSearch(searchInput, dataset, onSelectCallback) {
-        searchInput.addEventListener('input', () => {                      // Luister naar elke toetsaanslag in het zoekveld
-            liveSearch({
-                searchInput:    searchInput,                               // Geef het zoekveld door aan de universele liveSearch functie
-                dataset:        dataset,                                   // Geef de volledige dataset mee om in te filteren
-                displayType:    'popup',                                   // Gebruik popup-weergave (dropdown onder het zoekveld)
-                renderCallback: (persoon) => {                             // Callback die aangeroepen wordt bij een klik op een zoekresultaat
-                    if (!persoon) return;                                  // Veiligheidscheck: doe niets als persoon leeg is
-                    onSelectCallback(persoon.ID);                          // Stuur het ID van de geselecteerde persoon terug naar de aanroeper
+    const searchBindings = new WeakMap();                                 // Houd per invoerveld exact één zoeklistener bij.
+    function initLiveSearch(searchInput, dataset, onSelectCallback) {       // Uniforme ingang: selectie levert altijd een persoons-ID.
+        if (!searchInput || typeof onSelectCallback !== 'function') return; // Sla ongeldige invoer veilig over.
+        const existing = searchBindings.get(searchInput);                  // Zoek een bestaande registratie voor dit invoerveld.
+        if (existing) {                                                     // Registreer een bestaand veld nooit een tweede keer.
+            existing.dataset = dataset;                                     // Werk de gegevensbron bij, ook na rolcontrole.
+            existing.onSelect = onSelectCallback;                           // Gebruik de nieuwste callback zonder nieuwe listener.
+            return;                                                         // Voorkom dubbele input-handlers.
+        }
+        const binding = { dataset: dataset, onSelect: onSelectCallback };   // Bewaar de actuele dataset en selectiefunctie.
+        searchBindings.set(searchInput, binding);                           // Koppel één registratie aan het zoekveld.
+        searchInput.addEventListener('input', () => {                        // Maak resultaten bij iedere invoerwijziging.
+            const people = typeof binding.dataset === 'function' ? binding.dataset() : binding.dataset; // Ondersteun actuele zichtbare personen.
+            liveSearch({                                                   // Gebruik de bestaande centrale zoekfunctie.
+                searchInput: searchInput,                                   // Zoek in het bestaande invoerveld.
+                dataset: Array.isArray(people) ? people : [],              // Gebruik uitsluitend een geldige personenlijst.
+                displayType: 'popup',                                       // Toon de standaard keuzelijst.
+                renderCallback: person => {                                // Verwerk een geselecteerd persoonsrecord.
+                    if (person && person.ID != null) binding.onSelect(String(person.ID)); // Geef alleen het ID door.
                 }
-            });
-        });
+            });                                                             // Sluit de zoekaanroep af.
+        });                                                                 // Sluit de eenmalige inputlistener af.
     }
 
     /* ======================= LiveSearch FUNCTIE ======================= */
@@ -65,7 +76,7 @@
         }
 
         /* ======================= DATASET FILTER ======================= */
-        const results = dataset.filter(p =>                                // Filter de dataset: bewaar alleen personen die overeenkomen met de zoekterm
+        const results = (Array.isArray(dataset) ? dataset : []).filter(p =>                                // Filter de dataset: bewaar alleen personen die overeenkomen met de zoekterm
             safe(p.ID).toLowerCase().includes(term)           ||           // Zoek in het persoons-ID (bijv. "JJJM423")
             safe(p.Roepnaam).toLowerCase().includes(term)     ||           // Zoek in de roepnaam (bijv. "Jan")
             safe(p.Achternaam).toLowerCase().includes(term)   ||           // Zoek in de achternaam (bijv. "Jansen")
@@ -78,13 +89,13 @@
             const popup = document.createElement('div');                   // Maak een nieuw div-element voor de zoekresultaten-popup
             popup.id = 'searchPopup';                                      // Geef de popup een ID zodat hij later gevonden en verwijderd kan worden
 
-            popup.style.position   = 'absolute';                           // Positioneer de popup absoluut zodat hij boven de pagina-inhoud zweeft
+            popup.style.position   = 'fixed';                           // Positioneer de popup absoluut zodat hij boven de pagina-inhoud zweeft
             popup.style.background = '#fff';                               // Witte achtergrond zodat de popup leesbaar is over andere content
             popup.style.border     = '1px solid #999';                     // Subtiele rand om de popup af te bakenen
-            popup.style.zIndex     = 1000;                                 // Hoge z-index zodat de popup altijd bovenop andere elementen staat
-            popup.style.top        = rect.bottom + window.scrollY + 5 + 'px'; // Positioneer direct onder het zoekveld + 5px ruimte
-            popup.style.left       = Math.max(rect.left + window.scrollX, 20) + 'px'; // Uitgelijnd met het zoekveld, minimaal 20px van de linkerkant
-            popup.style.width      = (rect.width * 1.2) + 'px';           // Iets breder dan het zoekveld voor betere leesbaarheid
+            popup.style.zIndex     = '2147483000';                                 // Hoge z-index zodat de popup altijd bovenop andere elementen staat
+            popup.style.top        = rect.bottom + 5 + 'px'; // Positioneer direct onder het zoekveld + 5px ruimte
+            popup.style.left       = Math.max(rect.left, 8) + 'px'; // Uitgelijnd met het zoekveld, minimaal 20px van de linkerkant
+            popup.style.width      = Math.min(rect.width * 1.2, window.innerWidth - Math.max(rect.left, 8) - 8) + 'px';           // Iets breder dan het zoekveld voor betere leesbaarheid
             popup.style.maxHeight  = '600px';                              // Maximale hoogte zodat de popup niet buiten het scherm valt
             popup.style.overflowY  = 'auto';                               // Scrollbalk als er meer resultaten zijn dan in de popup passen
             popup.style.fontSize   = '1.5rem';                             // Grotere tekst voor betere leesbaarheid in de popup
@@ -111,34 +122,38 @@
                     row.style.padding  = '8px';                            // Ruimte rondom elke resultaatregel
                     row.style.cursor   = 'pointer';                        // Muiscursor verandert naar handje om aan te geven dat je kunt klikken
                     row.style.fontSize = '1.3rem';                         // Leesbare tekstgrootte voor de resultaatregels
+                    row.style.touchAction = 'manipulation';                 // Verwerk aanrakingen als een directe keuze.
 
                     row.tabIndex = 0;                                      // Maak de resultaatregel bereikbaar met het toetsenbord.
                     row.setAttribute('role', 'button');                     // Markeer de resultaatregel als interactieve keuze.
-                    let selected = false;                                  // Voorkom dubbele selectie door muis en toetsenbord.
-                    const selectPerson = () => {                            // Werk de gekozen persoon precies één keer af.
-                        if (selected) return;                              // Herhaalde selectie negeren.
-                        selected = true;                                   // Zet de selectie vast voordat de callback wordt aangeroepen.
-                        renderCallback(p);                                 // Geef de persoon door aan de bestaande pagina-callback.
-                        popup.remove();                                    // Verwijder de popup pas nadat de selectie verwerkt is.
-                    };
-                    row.addEventListener('pointerdown', event => {          // Leg het begin van een muis- of aanraakactie vast op het resultaat.
-                        event.stopPropagation();                           // Laat documentbrede buitenkliklisteners de popup niet vroegtijdig sluiten.
-                        if (event.pointerType === 'mouse') event.preventDefault(); // Behoud de zoekfocus bij een muisklik.
-                    });
-                    row.addEventListener('pointerup', event => {            // Laat de popup bestaan totdat de echte click is afgerond.
-                        event.stopPropagation();                           // Voorkom dat buitenkliklisteners de popup voortijdig verwijderen.
-                    });
-                    row.addEventListener('click', event => {                // Selecteer via de werkelijke klik op het resultaat.
-                        event.preventDefault();                            // Voorkom een standaardactie van een omliggend element.
-                        event.stopPropagation();                           // Laat de klik niet naar een knop achter de popup doorlopen.
-                        selectPerson();                                    // Verwerk de aangeklikte persoon en sluit daarna pas de popup.
-                    });
-                    row.addEventListener('keydown', event => {              // Selecteer ook met Enter of spatie.
-                        if (event.key !== 'Enter' && event.key !== ' ') return; // Andere toetsen blijven ongemoeid.
-                        event.preventDefault();                            // Voorkom scrollen of een onbedoelde formulieractie.
-                        event.stopPropagation();                           // Laat toetsenbordbediening niet naar de pagina doorlopen.
-                        selectPerson();                                    // Geef de geselecteerde persoon door aan de callback.
-                    });
+                    let selected = false;                                  // Voorkom dubbele selectie door touch, click en toetsenbord.
+                    const selectPerson = () => {                            // Werk het geselecteerde persoons-ID precies één keer af.
+                        if (selected) return;                               // Negeer een tweede event voor hetzelfde resultaat.
+                        selected = true;                                    // Markeer de keuze vóór de pagina-callback.
+                        renderCallback(p);                                  // Laat de pagina de gekozen persoon tonen.
+                    };                                                      // Einde gedeelde selectieactie.
+                    row.addEventListener('pointerdown', event => {          // Houd de aanraakactie binnen de keuzelijst.
+                        event.stopPropagation();                            // Voorkom activering van onderliggende bediening.
+                        if (event.pointerType === 'mouse') event.preventDefault(); // Behoud de focus bij muisgebruik.
+                    });                                                     // Einde pointerdown.
+                    row.addEventListener('pointerup', event => {            // Selecteer ook op iPad wanneer een click niet doorkomt.
+                        event.stopPropagation();                            // Voorkom dat pagina-events de actie overnemen.
+                        selectPerson();                                     // Verwerk de keuze vóór het klikken op onderliggende velden.
+                        window.setTimeout(() => popup.remove(), 220);       // Houd de popup tot na de synthetische click aanwezig.
+                    });                                                     // Einde pointerup.
+                    row.addEventListener('click', event => {                // Ondersteun standaard muis- en toetsenbordclick.
+                        event.preventDefault();                             // Voorkom standaardacties van de browser.
+                        event.stopPropagation();                            // Blokkeer documentbrede doorklikhandlers.
+                        selectPerson();                                     // Verwerk alleen als pointerup dat nog niet deed.
+                        popup.remove();                                     // Sluit na het daadwerkelijke click-event.
+                    });                                                     // Einde click.
+                    row.addEventListener('keydown', event => {              // Ondersteun Enter en spatie.
+                        if (event.key !== 'Enter' && event.key !== ' ') return; // Andere toetsen blijven normaal werken.
+                        event.preventDefault();                             // Voorkom scrollen bij spatie.
+                        event.stopPropagation();                            // Blokkeer events van de achterliggende pagina.
+                        selectPerson();                                     // Geef het geselecteerde persoons-ID door.
+                        popup.remove();                                     // Sluit de popup na toetsenbordselectie.
+                    });                                                     // Einde toetsenbordselectie.
 
                     popup.appendChild(row);                                // Voeg de ingevulde rij toe aan de popup
                 });
