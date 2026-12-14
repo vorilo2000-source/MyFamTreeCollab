@@ -1,10 +1,11 @@
-/* ======================= js/LiveSearch.js v1.1.0 =======================
+/* ======================= js/LiveSearch.js v1.1.1 =======================
    Universele Live Search module voor MyFamTreeCollab
    - Filtert dataset realtime op ID, Roepnaam, Achternaam en Geboortedatum
    - Toont resultaten als dropdown-popup of in een tabel
    - Klikken op resultaat selecteert persoon en roept callback aan
    Exporteert: window.liveSearch(), window.initLiveSearch()
    Vereist: utils.js (voor safe()) — moet eerder geladen zijn in HTML
+   Wijziging v1.1.1: stabiele selectie bij aanraking, muis en toetsenbord.
    Wijziging v1.1.0: volledig in één IIFE gewikkeld — lost 'safe already declared' fout op
    ======================================================================= */
 
@@ -110,9 +111,41 @@
                     row.style.cursor   = 'pointer';                        // Muiscursor verandert naar handje om aan te geven dat je kunt klikken
                     row.style.fontSize = '1.3rem';                         // Leesbare tekstgrootte voor de resultaatregels
 
-                    row.addEventListener('click', () => {                  // Luister naar een klik op deze resultaatregel
-                        renderCallback(p);                                 // Stuur het volledige persoon-object terug naar de callback
-                        popup.remove();                                    // Sluit de popup direct na de selectie
+                    row.tabIndex = 0;                                     // Maak elk resultaat bereikbaar met het toetsenbord.
+                    row.setAttribute('role', 'button');                    // Duid aan dat deze regel selecteerbaar is.
+                    let selected = false;                                 // Voorkom dubbele callbacks door pointerup én click.
+                    let pointerStart = null;                              // Onthoud het beginpunt om scrollbewegingen te herkennen.
+                    const selectPerson = () => {                           // Centrale selectie voor muis, aanraking en toetsenbord.
+                        if (selected) return;                             // Een gekozen resultaat nooit tweemaal verwerken.
+                        selected = true;                                  // Markeer de selectie voordat de pagina wordt vernieuwd.
+                        popup.remove();                                   // Sluit het resultatenvenster vóór de pagina de focus wijzigt.
+                        renderCallback(p);                                // Geef het oorspronkelijke persoon-object onveranderd door.
+                    };
+                    row.addEventListener('pointerdown', event => {         // Voorkom dat de zoekbalk zijn focus verliest vóór selectie.
+                        if (!event.isPrimary) return;                     // Negeer secundaire aanrakingen.
+                        pointerStart = { x: event.clientX, y: event.clientY }; // Noteer startpositie voor het onderscheid met scrollen.
+                        event.preventDefault();                           // Behoud de popup terwijl een touch- of muisactie begint.
+                        event.stopPropagation();                          // Laat globale buitenklikhandlers deze popup niet sluiten.
+                    });
+                    row.addEventListener('pointerup', event => {           // Rond een korte muis- of tikactie direct af.
+                        if (!event.isPrimary || !pointerStart) return;    // Alleen de bijbehorende primaire actie verwerken.
+                        const moved = Math.hypot(event.clientX - pointerStart.x, event.clientY - pointerStart.y); // Bereken bewegingsafstand.
+                        pointerStart = null;                              // Wis de positie na deze pointeractie.
+                        if (moved <= 12) selectPerson();                  // Selecteer uitsluitend wanneer niet gescrold is.
+                        event.stopPropagation();                          // Voorkom dat de documentlistener de popup eerder sluit.
+                    });
+                    row.addEventListener('pointercancel', () => {          // Mobiele browsers kunnen een aanraking afbreken om te scrollen.
+                        pointerStart = null;                              // Een afgebroken aanraking mag geen persoon selecteren.
+                    });
+                    row.addEventListener('click', event => {               // Fallback voor toetsenbord, oudere browsers en hulpmiddelen.
+                        event.stopPropagation();                          // Laat bestaande buitenklikhandlers de selectie niet afbreken.
+                        if (pointerStart) return;                         // Een lopende pointeractie niet voortijdig afronden.
+                        selectPerson();                                   // Selecteer wanneer de pointerup-callback dit nog niet deed.
+                    });
+                    row.addEventListener('keydown', event => {             // Ondersteun Enter en spatie op de gevonden persoon.
+                        if (event.key !== 'Enter' && event.key !== ' ') return; // Andere toetsen ongemoeid laten.
+                        event.preventDefault();                           // Voorkom onbedoeld scrollen via de spatiebalk.
+                        selectPerson();                                   // Gebruik exact dezelfde selectiecallback.
                     });
 
                     popup.appendChild(row);                                // Voeg de ingevulde rij toe aan de popup
