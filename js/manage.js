@@ -1,4 +1,4 @@
-/* ======================= js/manage.js v2.10.1 =======================
+/* ======================= js/manage.js v2.10.0 =======================
    Beheerpagina: toont stamboom als tabel, live search, add/save/refresh
    Vereist: schema.js, idGenerator.js, storage.js, LiveSearch.js,
             relatieEngine.js, colorHelper.js
@@ -72,7 +72,7 @@
         try {
             var result = await ShareModule.getMyRoleForTree(id);
             ownerCanPublish = !result.error && result.rol === 'owner';
-            // LiveSearch gebruikt de actuele zichtbare dataset via één bestaande listener.
+            if (typeof initLiveSearch === 'function') initLiveSearch(searchInput, visiblePeople(), selectPerson);
             if (selectedHoofdId && !visiblePeople().some(function(p){return String(p.ID)===String(selectedHoofdId);})) selectedHoofdId=null;
             if (selectedHoofdId) renderTable(visiblePeople());
         } catch (e) { console.warn('[manage] Publicatierechten onbekend:', e); }
@@ -387,7 +387,7 @@
 
         // Extra partners van hoofdpersoon (2e, 3e, ...)
         if (hoofd && safe(hoofd.PartnerID)) {
-            hoofd.PartnerID.split('|')
+            parsePartners(hoofd.PartnerID) // Gebruik de centrale parser; accepteert ook historische arraywaarden.
                 .map(function (id) { return id.trim(); })
                 .filter(Boolean)
                 .slice(1)                                                 // Eerste al via relatieEngine
@@ -663,7 +663,7 @@
         if (exportCsvBtn)  exportCsvBtn.addEventListener('click',  exportCSV);
 
         if (typeof initLiveSearch === 'function') {
-            initLiveSearch(searchInput, visiblePeople, selectPerson);
+            initLiveSearch(searchInput, visiblePeople(), selectPerson);
 
             document.addEventListener('click', function (e) {
                 var popup = document.getElementById('searchPopup');      // Zoekresultaten-popup

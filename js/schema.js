@@ -1,4 +1,5 @@
-// ======================= js/schema.js v0.2.0 =======================
+// ======================= js/schema.js v0.2.1 =======================
+// Wijziging v0.2.1: accepteer lege en historische arraywaarden voor relatievelden.
 // Centrale datastructuur voor MyFamTreeCollab
 // Beheert: schema velden, CSV parsing, header validatie en legacy migratie
 
@@ -8,7 +9,7 @@
 
 // ======================= SCHEMA INFO =======================
 
-const SCHEMA_VERSION = "0.2.0"; // versie van datastructuur
+const SCHEMA_VERSION = "0.2.1"; // versie van datastructuur
 
 const MAX_COLUMNS = 22; // maximale aantal kolommen toegestaan in CSV
 
@@ -226,11 +227,15 @@ return `"${String(value).replace(/"/g,'""')}"`; // CSV escape
 
 // ======================= PARTNER HELPERS =======================
 
-function parsePartners(partnerField){
+function parsePartners(partnerField){ // Zet tekst en oudere arraywaarden om naar een lijst relatie-ID's.
 
-return partnerField
-? partnerField.split("|").map(s=>s.trim()).filter(Boolean)
-: [];
+if (partnerField == null || partnerField === '') return []; // Lege of ontbrekende relaties leveren geen ID's op.
+
+const values = Array.isArray(partnerField) ? partnerField : String(partnerField).split('|'); // Ondersteun oude arrays én het officiële | tekstformaat.
+
+return values.flatMap(value => String(value ?? '').split('|')) // Ondersteun ook eventueel | gescheiden waarden binnen een historische array.
+.map(value => value.trim()) // Verwijder spaties rondom ieder ID.
+.filter(Boolean); // Laat lege ID's weg.
 
 }
 

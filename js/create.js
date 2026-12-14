@@ -1,4 +1,5 @@
-// ======================= js/create.js v1.3.0 =======================
+// ======================= js/create.js v1.3.1 =======================
+// Wijziging v1.3.1: PartnerID van de eerste persoon als lege tekst opslaan.
 // Wijziging v1.3.0 (sessie 25):
 // - Alle hardcoded statusmeldingen vervangen door i18nModule.t('create:status.*')
 // - confirmBtn tekst via i18n hersteld na fout
@@ -54,7 +55,7 @@ document.addEventListener('DOMContentLoaded', () => {               // Wacht tot
             Geslacht:      geslacht,
             Geboortedatum: geboorte,
             Relatie:       'Hoofd-ID',                               // Eerste persoon is altijd Hoofd-ID
-            PartnerID:     []                                        // Nog geen partners
+            PartnerID:     ''                                        // Nog geen partners; het schema verwacht een tekstveld
         };
 
         // ======================= PREVIEW TONEN =======================
